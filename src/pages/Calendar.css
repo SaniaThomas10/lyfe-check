@@ -1,3 +1,4 @@
+
 /* Main page */
 .calendar-page {
   width: 100%;
@@ -19,12 +20,12 @@
 .calendar-page-heading h1 {
   margin: 0 0 4px;
   font-size: 30px;
-  color: #111111;
+  color: #d1c9d2;
 }
 
 .calendar-page-heading p {
   margin: 0;
-  color: #777777;
+  color: #d1c9d2;
   font-size: 14px;
 }
 
@@ -399,6 +400,7 @@
   color: #111111;
 }
 
+/* Modal header */
 .calendar-modal-header {
   display: flex;
   align-items: center;
@@ -409,6 +411,7 @@
 .calendar-modal-header h2 {
   margin: 0;
   font-size: 22px;
+  color: #111111;
 }
 
 .calendar-modal-header button {
@@ -418,29 +421,48 @@
   font-size: 28px;
 }
 
+/* Modal form */
 .calendar-modal form {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+/* Modal labels */
 .calendar-modal label {
   color: #333333;
   font-size: 13px;
   font-weight: 600;
 }
 
-.calendar-modal input {
+/* Event modal input fields */
+.calendar-modal form input {
   width: 100%;
   padding: 12px;
   margin-bottom: 8px;
   border: 1px solid #dddddd;
   border-radius: 10px;
   background: #f5f5f5;
-  color: #111111;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   color-scheme: light;
+  font-family: inherit;
 }
 
+/* Event modal placeholders */
+.calendar-modal form input::placeholder {
+  color: #777777;
+  -webkit-text-fill-color: #777777;
+  opacity: 1;
+}
+
+/* Changes the border when typing */
+.calendar-modal form input:focus {
+  outline: 2px solid #999999;
+  border-color: #555555;
+}
+
+/* Modal buttons */
 .calendar-modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -454,12 +476,14 @@
   font-weight: 600;
 }
 
+/* Cancel button */
 .calendar-modal-cancel {
   border: 1px solid #dddddd;
   background: #eeeeee;
   color: #111111;
 }
 
+/* Save event button */
 .calendar-modal-save {
   border: none;
   background: #111111;
@@ -478,6 +502,7 @@
   }
 }
 
+/* Adjusts the layout for smaller screens */
 @media (max-width: 600px) {
   .calendar-page {
     padding: 16px;

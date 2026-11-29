@@ -369,15 +369,35 @@
 }
 
 /* Event input fields */
-.calendar-add-form input {
+.mini-calendar .calendar-add-form input {
   width: 100%;
   padding: 10px;
   background: #f8f8f8;
   border: 1px solid #dddddd;
   border-radius: 9px;
-  color: #222222;
+  color: #000000;
+  -webkit-text-fill-color: #000000;
   font-family: inherit;
   box-sizing: border-box;
+}
+
+/* Event input placeholders */
+.mini-calendar .calendar-add-form input::placeholder {
+  color: #777777;
+  -webkit-text-fill-color: #777777;
+  opacity: 1;
+}
+
+/* Changes the border when typing */
+.mini-calendar .calendar-add-form input:focus {
+  outline: 2px solid #999999;
+  border-color: #555555;
+}
+
+/* Event time input */
+.mini-calendar .calendar-add-form input[type="time"] {
+  color: #000000;
+  color-scheme: light;
 }
 
 /* Events for the selected date */

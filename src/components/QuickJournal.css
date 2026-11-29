@@ -52,17 +52,27 @@
 }
 
 /* Journal input fields */
-.quick-journal-form input,
-.quick-journal-form select,
-.quick-journal-form textarea {
+.quick-journal .quick-journal-form input,
+.quick-journal .quick-journal-form select,
+.quick-journal .quick-journal-form textarea {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #dddddd;
   border-radius: 10px;
   background-color: #f8f8f8;
-  color: #222222;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  color-scheme: light;
   font-family: inherit;
   font-size: 14px;
+}
+
+/* Journal input placeholders */
+.quick-journal .quick-journal-form input::placeholder,
+.quick-journal .quick-journal-form textarea::placeholder {
+  color: #777777;
+  -webkit-text-fill-color: #777777;
+  opacity: 1;
 }
 
 /* Journal writing area */

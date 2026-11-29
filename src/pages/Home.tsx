@@ -1,3 +1,4 @@
+
 import DailyTasks from "../components/DailyTasks";
 import MoodTracker from "../components/MoodTracker";
 import MiniCalendar from "../components/MiniCalender";
@@ -38,6 +39,20 @@ function Home() {
           <p className="welcome-description">
             Your personal space to stay organized,
             track your mood, and build healthier habits.
+          </p>
+
+          {/* Problem statement */}
+          <p className="welcome-description">
+            LYFE CHECK is designed for students and individuals
+            who struggle to balance daily responsibilities,
+            personal wellness, and productivity. Managing tasks,
+            tracking emotions, and maintaining healthy habits
+            across different tools can make it difficult to stay
+            organized and recognize personal progress. LYFE CHECK
+            brings these activities together in one accessible
+            application, helping users stay organized, reflect
+            on their well-being, and build consistent daily
+            routines.
           </p>
 
         </div>

@@ -42,7 +42,7 @@
 }
 
 /* Input for typing a new task */
-.task-form input {
+.daily-tasks .task-form input[type="text"] {
   flex: 1;
   min-width: 0;
   padding: 12px 14px;
@@ -50,11 +50,19 @@
   border-radius: 10px;
   font-size: 14px;
   background-color: #ffffff;
-  color: #222222;
+  color: #000000;
+  -webkit-text-fill-color: #000000;
+}
+
+/* Placeholder for new tasks */
+.daily-tasks .task-form input[type="text"]::placeholder {
+  color: #777777;
+  -webkit-text-fill-color: #777777;
+  opacity: 1;
 }
 
 /* Changes the border when typing */
-.task-form input:focus {
+.daily-tasks .task-form input[type="text"]:focus {
   outline: 2px solid #999999;
   border-color: #555555;
 }
@@ -113,14 +121,14 @@
 
 /* Task name */
 .task-text {
-  color: #222222;
+  color: #000000;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 /* Crosses out completed tasks */
 .task-text.completed {
-  color: #999999;
+  color: #777777;
   text-decoration: line-through;
 }
 
@@ -141,7 +149,7 @@
 /* Message shown when there are no tasks */
 .empty-tasks {
   text-align: center;
-  color: #888888;
+  color: #555555;
   font-size: 14px;
   padding: 15px;
 }
