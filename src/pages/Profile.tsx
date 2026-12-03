@@ -1,5 +1,9 @@
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  getJournalMoodEmoji,
+  type JournalEntry,
+} from "../lib/journalMoods";
 import "./Profile.css";
 
 // defines the information stored for each task
@@ -7,15 +11,6 @@ type Task = {
   id: string;
   text: string;
   completed: boolean;
-};
-
-// defines the information stored for each journal entry
-type JournalEntry = {
-  id: string;
-  title: string;
-  content: string;
-  date: string;
-  favorite: boolean;
 };
 
 // defines the information stored for each calendar event
@@ -747,6 +742,17 @@ function Profile() {
                       )}
                     </div>
 
+                    {/* displays the mood associated with this journal entry */}
+                    {entry.mood && (
+                      <div className="profile-journal-mood">
+                        <span aria-hidden="true">
+                          {getJournalMoodEmoji(entry.mood)}
+                        </span>
+
+                        <span>{entry.mood}</span>
+                      </div>
+                    )}
+
                     {/* displays what the user wrote */}
                     <p>{entry.content}</p>
 
@@ -819,6 +825,17 @@ function Profile() {
                         </span>
                       )}
                     </div>
+
+                    {/* displays the mood associated with this journal entry */}
+                    {entry.mood && (
+                      <div className="profile-journal-mood">
+                        <span aria-hidden="true">
+                          {getJournalMoodEmoji(entry.mood)}
+                        </span>
+
+                        <span>{entry.mood}</span>
+                      </div>
+                    )}
 
                     {/* displays what the user wrote */}
                     <p>{entry.content}</p>

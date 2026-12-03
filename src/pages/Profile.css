@@ -909,6 +909,33 @@
   font-size: 17px;
 }
 
+/* mood associated with an individual journal entry */
+
+.profile-journal-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  width: fit-content;
+  margin: 8px 0 4px;
+  padding: 5px 12px;
+
+  background: rgba(155, 118, 201, 0.15);
+  border: 1px solid rgba(155, 118, 201, 0.25);
+  border-radius: 20px;
+
+  color: #d3b2ff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* emoji displayed next to the journal mood */
+
+.profile-journal-mood span:first-child {
+  font-size: 14px;
+}
+
 /* journal entry description */
 /* limits the preview to 2 lines */
 

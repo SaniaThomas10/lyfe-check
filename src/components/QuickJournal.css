@@ -1,5 +1,5 @@
 
-/* Main quick journal card */
+/* main quick journal card */
 .quick-journal {
   width: 100%;
   padding: 25px;
@@ -8,7 +8,7 @@
   border-radius: 20px;
 }
 
-/* Journal heading */
+/* journal heading */
 .quick-journal-header {
   display: flex;
   align-items: flex-start;
@@ -17,41 +17,41 @@
   margin-bottom: 25px;
 }
 
-/* Journal heading text */
+/* journal heading text */
 .quick-journal-header h2 {
   margin: 0 0 8px;
   font-size: 21px;
   color: #222222;
 }
 
-/* Journal description */
+/* journal description */
 .quick-journal-header p {
   margin: 0;
   font-size: 14px;
   color: #666666;
 }
 
-/* Journal icon */
+/* journal icon */
 .journal-icon {
   color: #555555;
   font-size: 32px;
 }
 
-/* Form for writing a journal entry */
+/* form for writing a journal entry */
 .quick-journal-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* Journal form labels */
+/* journal form labels */
 .quick-journal-form label {
   font-size: 14px;
   font-weight: 600;
   color: #222222;
 }
 
-/* Journal input fields */
+/* journal input fields */
 .quick-journal .quick-journal-form input,
 .quick-journal .quick-journal-form select,
 .quick-journal .quick-journal-form textarea {
@@ -67,7 +67,7 @@
   font-size: 14px;
 }
 
-/* Journal input placeholders */
+/* journal input placeholders */
 .quick-journal .quick-journal-form input::placeholder,
 .quick-journal .quick-journal-form textarea::placeholder {
   color: #777777;
@@ -75,14 +75,14 @@
   opacity: 1;
 }
 
-/* Journal writing area */
+/* journal writing area */
 .quick-journal-form textarea {
   min-height: 130px;
   resize: vertical;
   line-height: 1.6;
 }
 
-/* Changes the border when typing */
+/* changes the border when typing */
 .quick-journal-form input:focus,
 .quick-journal-form select:focus,
 .quick-journal-form textarea:focus {
@@ -90,8 +90,150 @@
   border-color: #555555;
 }
 
-/* Button for saving a journal entry */
-.quick-journal-form button {
+
+/* journal mood selection card */
+
+.journal-mood-selector {
+  padding: 16px;
+  margin-top: 4px;
+  background-color: #f8f5fc;
+  border: 1px solid #eae3f3;
+  border-radius: 12px;
+}
+
+
+/* mood selection heading */
+
+.journal-mood-selector h3 {
+  margin: 0 0 14px;
+  color: #544561;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+
+/* optional text */
+
+.journal-mood-selector h3 span {
+  color: #81748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+
+/* holds the available moods */
+
+.journal-mood-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+
+/* individual mood button */
+
+.quick-journal .journal-mood-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  width: auto;
+  margin: 0;
+  padding: 8px 12px;
+
+  background-color: #eeebf1;
+  color: #555555;
+  border: 1px solid transparent;
+  border-radius: 20px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background-color 0.2s ease,
+              border-color 0.2s ease,
+              color 0.2s ease;
+}
+
+
+/* changes the mood button when hovered */
+
+.quick-journal .journal-mood-option:hover {
+  background-color: #e9dff5;
+  color: #7041b4;
+}
+
+
+/* highlights the selected mood */
+
+.quick-journal .journal-mood-option.selected {
+  background-color: #e9dcff;
+  color: #7041b4;
+  border-color: #9b76c9;
+}
+
+
+/* keyboard focus for mood buttons */
+
+.quick-journal .journal-mood-option:focus-visible {
+  outline: 2px solid #9b76c9;
+  outline-offset: 2px;
+}
+
+
+/* displays the selected mood */
+
+.journal-selected-mood {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e5dced;
+}
+
+
+/* selected mood text */
+
+.journal-selected-mood span {
+  color: #7041b4;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* clears the selected mood */
+
+.quick-journal .journal-clear-mood {
+  width: auto;
+  margin: 0;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: #7952a8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+/* changes the clear mood button when hovered */
+
+.quick-journal .journal-clear-mood:hover {
+  color: #542d89;
+  text-decoration: underline;
+}
+
+
+/* button for saving a journal entry */
+
+.quick-journal-form button[type="submit"] {
   width: 100%;
   margin-top: 8px;
   padding: 14px 18px;
@@ -104,18 +246,24 @@
   cursor: pointer;
 }
 
-/* Changes the save button when hovered */
-.quick-journal-form button:hover {
+
+/* changes the save button when hovered */
+
+.quick-journal-form button[type="submit"]:hover {
   background-color: #555555;
 }
 
-/* Disabled save button */
-.quick-journal-form button:disabled {
+
+/* disabled save button */
+
+.quick-journal-form button[type="submit"]:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* Message shown after saving */
+
+/* message shown after saving */
+
 .journal-message {
   margin: 15px 0 0;
   text-align: center;
@@ -124,9 +272,24 @@
   font-weight: 600;
 }
 
-/* Adjusts the layout for smaller screens */
+
+/* adjusts the layout for smaller screens */
+
 @media (max-width: 600px) {
   .quick-journal {
     padding: 18px;
+  }
+
+  .journal-mood-selector {
+    padding: 12px;
+  }
+
+  .journal-mood-options {
+    gap: 6px;
+  }
+
+  .quick-journal .journal-mood-option {
+    padding: 7px 10px;
+    font-size: 11px;
   }
 }
