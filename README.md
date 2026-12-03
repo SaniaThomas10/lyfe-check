@@ -158,10 +158,10 @@ User testing results will be documented here after testing the application with 
 
 ### Tester 1
 
-- Tasks performed:
-- Difficulties encountered:
-- Feedback:
-- Improvements made:
+- Tasks performed: Trial Run
+- Difficulties encountered: Application wasn't completely finished and was missing parts
+- Feedback: Noticed the missing dataset
+- Improvements made: Dataset was added 
 
 ### Tester 2
 
