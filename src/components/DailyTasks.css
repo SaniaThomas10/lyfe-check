@@ -1,5 +1,5 @@
 
-/* Main daily tasks card */
+/* main daily tasks card */
 .daily-tasks {
   width: 100%;
   background-color: #ffffff;
@@ -8,7 +8,7 @@
   padding: 25px;
 }
 
-/* Task heading and counter */
+/* task heading and counter */
 .tasks-header {
   display: flex;
   align-items: center;
@@ -17,14 +17,14 @@
   margin-bottom: 20px;
 }
 
-/* Task heading */
+/* task heading */
 .tasks-header h2 {
   margin: 0;
   font-size: 21px;
   color: #222222;
 }
 
-/* Shows how many tasks are completed */
+/* shows how many tasks are completed */
 .tasks-count {
   background-color: #eeeeee;
   color: #444444;
@@ -34,14 +34,14 @@
   font-weight: 600;
 }
 
-/* Form for adding a task */
+/* form for adding a task */
 .task-form {
   display: flex;
   gap: 10px;
   margin-bottom: 20px;
 }
 
-/* Input for typing a new task */
+/* input for typing a new task */
 .daily-tasks .task-form input[type="text"] {
   flex: 1;
   min-width: 0;
@@ -49,25 +49,46 @@
   border: 1px solid #dddddd;
   border-radius: 10px;
   font-size: 14px;
-  background-color: #ffffff;
-  color: #000000;
-  -webkit-text-fill-color: #000000;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  caret-color: #000000;
+  opacity: 1;
+  color-scheme: light;
 }
 
-/* Placeholder for new tasks */
-.daily-tasks .task-form input[type="text"]::placeholder {
-  color: #777777;
-  -webkit-text-fill-color: #777777;
+/* keeps the input text black in every state */
+.daily-tasks .task-form input[type="text"]:focus,
+.daily-tasks .task-form input[type="text"]:not(:focus),
+.daily-tasks .task-form input[type="text"]:active,
+.daily-tasks .task-form input[type="text"]:hover {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
   opacity: 1;
 }
 
-/* Changes the border when typing */
+/* placeholder for new tasks */
+.daily-tasks .task-form input[type="text"]::placeholder {
+  color: #777777 !important;
+  -webkit-text-fill-color: #777777 !important;
+  opacity: 1;
+}
+
+/* changes the border when typing */
 .daily-tasks .task-form input[type="text"]:focus {
   outline: 2px solid #999999;
   border-color: #555555;
 }
 
-/* Button for adding a task */
+/* prevents browser autofill from changing the input colors */
+.daily-tasks .task-form input[type="text"]:-webkit-autofill {
+  -webkit-text-fill-color: #000000 !important;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  caret-color: #000000;
+}
+
+/* button for adding a task */
 .task-form button {
   background-color: #333333;
   color: #ffffff;
@@ -78,19 +99,19 @@
   cursor: pointer;
 }
 
-/* Changes the button color when hovered */
+/* changes the button color when hovered */
 .task-form button:hover {
   background-color: #555555;
 }
 
-/* Holds all the tasks */
+/* holds all the tasks */
 .tasks-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-/* Each task in the list */
+/* each task in the list */
 .task-item {
   display: flex;
   align-items: center;
@@ -101,7 +122,7 @@
   border-radius: 10px;
 }
 
-/* Holds the checkbox and task name */
+/* holds the checkbox and task name */
 .task-label {
   display: flex;
   align-items: center;
@@ -111,7 +132,7 @@
   cursor: pointer;
 }
 
-/* Checkbox for completing a task */
+/* checkbox for completing a task */
 .task-label input {
   width: 18px;
   height: 18px;
@@ -119,20 +140,20 @@
   cursor: pointer;
 }
 
-/* Task name */
+/* task name */
 .task-text {
   color: #000000;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
-/* Crosses out completed tasks */
+/* crosses out completed tasks */
 .task-text.completed {
   color: #777777;
   text-decoration: line-through;
 }
 
-/* Button for deleting a task */
+/* button for deleting a task */
 .delete-task {
   border: none;
   background: transparent;
@@ -141,12 +162,12 @@
   cursor: pointer;
 }
 
-/* Changes the delete button when hovered */
+/* changes the delete button when hovered */
 .delete-task:hover {
   color: #222222;
 }
 
-/* Message shown when there are no tasks */
+/* message shown when there are no tasks */
 .empty-tasks {
   text-align: center;
   color: #555555;
@@ -154,7 +175,7 @@
   padding: 15px;
 }
 
-/* Adjusts the layout for smaller screens */
+/* adjusts the layout for smaller screens */
 @media (max-width: 600px) {
   .daily-tasks {
     padding: 18px;
