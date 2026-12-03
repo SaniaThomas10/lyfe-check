@@ -8,7 +8,7 @@
   position: relative;
   z-index: 10;
 
-  /* Semi-transparent navbar */
+  /* semi-transparent navbar */
   background: rgba(22, 15, 25, 0.45);
 
   backdrop-filter: blur(16px);
@@ -19,7 +19,7 @@
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
 
-/* Top navigation section */
+/* top navigation section */
 
 .navbar-top {
   display: flex;
@@ -31,7 +31,7 @@
   padding: 14px clamp(16px, 4vw, 55px);
 }
 
-/* LYFE CHECK chrome logo */
+/* lyfe check chrome logo */
 
 .navbar-logo {
   display: flex;
@@ -56,7 +56,7 @@
   transform: scale(1.04);
 }
 
-/* Right side buttons */
+/* right side buttons */
 
 .navbar-actions {
   display: flex;
@@ -64,7 +64,7 @@
   gap: 15px;
 }
 
-/* AI Assistant button */
+/* ai assistant button */
 
 .navbar-ai-button {
   padding: 12px 21px;
@@ -96,10 +96,14 @@
   transform: translateY(-1px);
 }
 
-/* Profile avatar */
+/* profile avatar */
 
 .navbar-profile {
-  display: block;
+
+  /* centers the user's initials inside the circle */
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
   width: 44px;
   height: 44px;
@@ -120,8 +124,18 @@
   box-shadow:
     0 0 16px rgba(213, 34, 120, 0.15);
 
+  /* styling for the user's initials */
+  color: #fff5fa;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+
   transition: 0.2s ease;
 }
+
+/* adds a glow when hovering over the profile icon */
 
 .navbar-profile:hover,
 .navbar-profile.active {
@@ -131,7 +145,7 @@
   transform: scale(1.05);
 }
 
-/* Navigation links */
+/* navigation links */
 
 .navbar-links {
   display: flex;
@@ -196,9 +210,12 @@
     font-size: 12px;
   }
 
+  /* makes the profile icon smaller on mobile */
+
   .navbar-profile {
     width: 36px;
     height: 36px;
+    font-size: 13px;
   }
 
   .navbar-links {

@@ -1,8 +1,5 @@
 
-/* ==========================================
-   LYFE CHECK — PROFILE PAGE
-   Dark pink / purple design
-   ========================================== */
+/* styling for the profile page */
 
 .profile-page {
   width: 100%;
@@ -12,7 +9,7 @@
   color: var(--lyfe-text);
 }
 
-/* PAGE HEADING */
+/* heading at the top of the profile page */
 
 .profile-heading {
   display: flex;
@@ -22,6 +19,8 @@
   margin-bottom: 30px;
 }
 
+/* small text above the profile title */
+
 .profile-eyebrow {
   margin: 0 0 9px;
   color: var(--lyfe-hot-pink);
@@ -29,6 +28,8 @@
   font-weight: 800;
   letter-spacing: 2.5px;
 }
+
+/* main profile title */
 
 .profile-heading h1 {
   margin: 0;
@@ -38,6 +39,8 @@
   letter-spacing: -1.5px;
 }
 
+/* description under the profile title */
+
 .profile-subtitle {
   max-width: 650px;
   margin: 10px 0 0;
@@ -45,6 +48,8 @@
   font-size: 14px;
   line-height: 1.7;
 }
+
+/* space for decorations next to the heading */
 
 .profile-heading-decoration {
   display: flex;
@@ -60,7 +65,7 @@
   font-size: 37px;
 }
 
-/* MAIN LAYOUT */
+/* separates the profile into two columns */
 
 .profile-layout {
   display: grid;
@@ -68,6 +73,8 @@
   gap: 22px;
   align-items: start;
 }
+
+/* keeps the cards stacked vertically on both sides */
 
 .profile-sidebar,
 .profile-main {
@@ -77,7 +84,7 @@
   min-width: 0;
 }
 
-/* SHARED CARDS */
+/* shared styling used for the profile cards */
 
 .profile-user-card,
 .profile-side-card,
@@ -91,7 +98,7 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* USER CARD */
+/* user's personal information card */
 
 .profile-user-card {
   padding: 27px 22px 22px;
@@ -104,6 +111,8 @@
     ),
     rgba(28, 21, 32, 0.92);
 }
+
+/* profile picture with the user's initials */
 
 .profile-avatar {
   display: flex;
@@ -126,6 +135,8 @@
   box-shadow: 0 10px 28px rgba(213, 34, 120, 0.25);
 }
 
+/* user's name */
+
 .profile-user-card h2 {
   margin: 0;
   color: var(--lyfe-text);
@@ -133,12 +144,16 @@
   font-weight: 850;
 }
 
+/* user's email */
+
 .profile-email {
   margin: 7px 0 13px;
   color: var(--lyfe-muted);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+/* user's school */
 
 .profile-school {
   display: inline-flex;
@@ -154,6 +169,8 @@
   font-weight: 700;
 }
 
+/* lyfe check member text */
+
 .profile-member-label {
   margin-top: 17px;
   color: var(--lyfe-subtle);
@@ -162,17 +179,23 @@
   letter-spacing: 2px;
 }
 
+/* line separating the user information and stats */
+
 .profile-user-divider {
   height: 1px;
   margin: 20px 0 17px;
   background: var(--lyfe-border);
 }
 
+/* places the 3 user stats next to each other */
+
 .profile-user-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
+
+/* individual boxes for the user stats */
 
 .profile-user-stats > div {
   display: flex;
@@ -184,22 +207,28 @@
   background: rgba(255, 255, 255, 0.025);
 }
 
+/* numbers inside the user stats */
+
 .profile-user-stats strong {
   color: var(--lyfe-hot-pink);
   font-size: 22px;
   font-weight: 850;
 }
 
+/* labels under the user stats */
+
 .profile-user-stats span {
   color: var(--lyfe-muted);
   font-size: 10px;
 }
 
-/* SIDEBAR CARDS */
+/* cards on the left side of the profile */
 
 .profile-side-card {
   padding: 19px;
 }
+
+/* heading for each sidebar card */
 
 .profile-section-heading {
   display: flex;
@@ -221,10 +250,14 @@
   font-weight: 800;
 }
 
+/* icons next to the sidebar headings */
+
 .profile-section-icon {
   color: var(--lyfe-hot-pink);
   font-size: 20px;
 }
+
+/* number showing how many upcoming events there are */
 
 .profile-count {
   display: grid;
@@ -239,6 +272,8 @@
   font-weight: 800;
 }
 
+/* box displaying today's mood */
+
 .profile-today-mood {
   display: flex;
   align-items: center;
@@ -249,9 +284,13 @@
   background: rgba(255, 255, 255, 0.025);
 }
 
+/* emoji for today's mood */
+
 .profile-today-emoji {
   font-size: 30px;
 }
+
+/* keeps the mood name and description stacked */
 
 .profile-today-mood div {
   display: flex;
@@ -268,6 +307,8 @@
   color: var(--lyfe-muted);
   font-size: 11px;
 }
+
+/* message displayed when a sidebar card has no data */
 
 .profile-empty-small {
   display: flex;
@@ -289,7 +330,9 @@
   line-height: 1.6;
 }
 
-/* UPCOMING EVENTS */
+/* upcoming calendar events */
+
+/* keeps the upcoming events stacked vertically */
 
 .profile-event-list {
   display: flex;
@@ -297,11 +340,15 @@
   gap: 12px;
 }
 
+/* individual calendar event */
+
 .profile-event {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+
+/* small box displaying the event date */
 
 .profile-event-date {
   display: flex;
@@ -315,6 +362,8 @@
   background: rgba(213, 34, 120, 0.1);
 }
 
+/* month of the event */
+
 .profile-event-date span {
   color: var(--lyfe-soft-pink);
   font-size: 9px;
@@ -322,11 +371,15 @@
   text-transform: uppercase;
 }
 
+/* day of the event */
+
 .profile-event-date strong {
   color: var(--lyfe-text);
   font-size: 18px;
   line-height: 1.2;
 }
+
+/* information next to the event date */
 
 .profile-event-info {
   display: flex;
@@ -334,6 +387,8 @@
   gap: 5px;
   min-width: 0;
 }
+
+/* event title */
 
 .profile-event-info strong {
   overflow: hidden;
@@ -343,12 +398,14 @@
   white-space: nowrap;
 }
 
+/* event time */
+
 .profile-event-info span {
   color: var(--lyfe-muted);
   font-size: 10px;
 }
 
-/* MAIN CONTENT HEADING */
+/* heading for the progress section */
 
 .profile-content-heading {
   display: flex;
@@ -371,6 +428,8 @@
   font-size: 12px;
 }
 
+/* box displaying the current month and year */
+
 .profile-date-label {
   padding: 9px 12px;
   border: 1px solid var(--lyfe-border);
@@ -381,7 +440,9 @@
   font-weight: 700;
 }
 
-/* STAT CARDS */
+/* progress stat cards */
+
+/* places the 3 progress cards next to each other */
 
 .profile-stat-grid {
   display: grid;
@@ -389,10 +450,14 @@
   gap: 13px;
 }
 
+/* individual progress card */
+
 .profile-stat-card {
   min-width: 0;
   padding: 17px;
 }
+
+/* heading and icon at the top of each progress card */
 
 .profile-stat-top {
   display: flex;
@@ -408,6 +473,8 @@
   letter-spacing: 1px;
 }
 
+/* small boxes that hold the progress card icons */
+
 .profile-stat-icon {
   display: grid;
   place-items: center;
@@ -418,20 +485,28 @@
   font-weight: 800;
 }
 
+/* pink icon box for mood check-ins */
+
 .profile-stat-icon.pink {
   background: rgba(213, 34, 120, 0.15);
   color: #ed65b3;
 }
+
+/* purple icon box for task progress */
 
 .profile-stat-icon.purple {
   background: rgba(137, 82, 245, 0.16);
   color: #b18aff;
 }
 
+/* rose icon box for journal entries */
+
 .profile-stat-icon.rose {
   background: rgba(240, 165, 208, 0.13);
   color: #f0a5d0;
 }
+
+/* large numbers inside the progress cards */
 
 .profile-stat-card > strong {
   display: block;
@@ -442,13 +517,17 @@
   letter-spacing: -1px;
 }
 
+/* description under each progress number */
+
 .profile-stat-card > p {
   margin: 4px 0 0;
   color: var(--lyfe-muted);
   font-size: 10px;
 }
 
-/* ANALYTICS PANELS */
+/* analytics section */
+
+/* places the task completion and mood breakdown cards side by side */
 
 .profile-analytics-grid {
   display: grid;
@@ -456,10 +535,14 @@
   gap: 14px;
 }
 
+/* individual analytics card */
+
 .profile-panel {
   min-width: 0;
   padding: 20px;
 }
+
+/* heading and icon inside each analytics card */
 
 .profile-panel-heading {
   display: flex;
@@ -469,6 +552,8 @@
   margin-bottom: 20px;
 }
 
+/* small pink text above the card title */
+
 .profile-panel-eyebrow {
   margin: 0 0 6px;
   color: var(--lyfe-hot-pink);
@@ -477,12 +562,16 @@
   letter-spacing: 1.7px;
 }
 
+/* title of the analytics card */
+
 .profile-panel-heading h3 {
   margin: 0;
   color: var(--lyfe-text);
   font-size: 16px;
   font-weight: 850;
 }
+
+/* icon box in the top right corner of the card */
 
 .profile-panel-symbol {
   display: grid;
@@ -497,7 +586,9 @@
   font-size: 19px;
 }
 
-/* TASK PROGRESS */
+/* task completion chart */
+
+/* places the circular chart next to the task information */
 
 .profile-progress-content {
   display: flex;
@@ -507,6 +598,8 @@
   min-height: 155px;
 }
 
+/* outside of the circular progress chart */
+
 .profile-progress-ring {
   display: grid;
   place-items: center;
@@ -515,6 +608,8 @@
   flex-shrink: 0;
   border-radius: 50%;
 }
+
+/* inside of the circular progress chart */
 
 .profile-progress-inner {
   display: flex;
@@ -528,11 +623,15 @@
   background: #1c1520;
 }
 
+/* percentage inside the progress circle */
+
 .profile-progress-inner strong {
   color: var(--lyfe-text);
   font-size: 25px;
   font-weight: 900;
 }
+
+/* complete text under the percentage */
 
 .profile-progress-inner span {
   margin-top: 3px;
@@ -540,11 +639,15 @@
   font-size: 10px;
 }
 
+/* information next to the task completion chart */
+
 .profile-progress-details {
   display: flex;
   flex-direction: column;
   gap: 13px;
 }
+
+/* keeps the colored dot, label and number aligned */
 
 .profile-progress-details > div {
   display: grid;
@@ -565,23 +668,33 @@
   font-size: 11px;
 }
 
+/* colored dots next to the task information */
+
 .profile-legend-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
 }
 
+/* color for completed tasks */
+
 .profile-legend-dot.completed {
   background: #ed65b3;
 }
+
+/* color for remaining tasks */
 
 .profile-legend-dot.remaining {
   background: #8952f5;
 }
 
+/* color for total tasks */
+
 .profile-legend-dot.total {
   background: #b7a2b5;
 }
+
+/* small note at the bottom of the analytics card */
 
 .profile-panel-note {
   margin: 14px 0 0;
@@ -596,7 +709,9 @@
   color: var(--lyfe-soft-pink);
 }
 
-/* MOOD BREAKDOWN */
+/* mood breakdown */
+
+/* keeps each mood stacked vertically */
 
 .profile-mood-breakdown {
   display: flex;
@@ -605,6 +720,8 @@
   padding: 4px 0;
 }
 
+/* aligns the emoji, mood name, progress bar and number */
+
 .profile-mood-row {
   display: grid;
   grid-template-columns: 24px 58px minmax(35px, 1fr) 18px;
@@ -612,14 +729,20 @@
   gap: 8px;
 }
 
+/* emoji for each mood */
+
 .profile-mood-emoji {
   font-size: 17px;
 }
+
+/* name of each mood */
 
 .profile-mood-name {
   color: var(--lyfe-muted);
   font-size: 10px;
 }
+
+/* background of the mood progress bar */
 
 .profile-mood-track {
   height: 8px;
@@ -628,6 +751,8 @@
   background: rgba(255, 255, 255, 0.07);
 }
 
+/* colored part of the mood progress bar */
+
 .profile-mood-fill {
   height: 100%;
   min-width: 0;
@@ -635,13 +760,15 @@
   transition: width 0.4s ease;
 }
 
+/* number of times each mood was selected */
+
 .profile-mood-row strong {
   color: var(--lyfe-text);
   font-size: 10px;
   text-align: right;
 }
 
-/* EMPTY STATES */
+/* styling for cards that do not have any saved data */
 
 .profile-chart-empty {
   display: flex;
@@ -653,10 +780,14 @@
   text-align: center;
 }
 
+/* emoji displayed when a card is empty */
+
 .profile-chart-empty > span {
   margin-bottom: 10px;
   font-size: 29px;
 }
+
+/* message displayed when a card is empty */
 
 .profile-chart-empty p {
   max-width: 250px;
@@ -666,18 +797,24 @@
   line-height: 1.7;
 }
 
-/* MOOD HISTORY */
+/* makes the mood history and journal cards take up the full width */
 
 .profile-history-panel,
 .profile-journal-panel {
   width: 100%;
 }
 
+/* recent mood history */
+
+/* displays the mood history in two columns */
+
 .profile-mood-history {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+
+/* individual mood history entry */
 
 .profile-history-item {
   display: flex;
@@ -689,9 +826,13 @@
   background: rgba(255, 255, 255, 0.025);
 }
 
+/* emoji inside the mood history entry */
+
 .profile-history-emoji {
   font-size: 24px;
 }
+
+/* keeps the mood name and date stacked */
 
 .profile-history-info {
   display: flex;
@@ -701,15 +842,21 @@
   min-width: 0;
 }
 
+/* name of the saved mood */
+
 .profile-history-info strong {
   color: var(--lyfe-text);
   font-size: 12px;
 }
 
+/* date the mood was saved */
+
 .profile-history-info span {
   color: var(--lyfe-muted);
   font-size: 10px;
 }
+
+/* colored dot that matches the saved mood */
 
 .profile-history-dot {
   width: 8px;
@@ -718,13 +865,17 @@
   border-radius: 50%;
 }
 
-/* JOURNAL ENTRIES */
+/* recent journal entries */
+
+/* keeps the journal entries stacked vertically */
 
 .profile-journal-list {
   display: flex;
   flex-direction: column;
   gap: 11px;
 }
+
+/* individual journal entry */
 
 .profile-journal-entry {
   padding: 14px;
@@ -733,12 +884,16 @@
   background: rgba(255, 255, 255, 0.025);
 }
 
+/* keeps the journal title and favorite star on the same row */
+
 .profile-journal-entry-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
 }
+
+/* journal entry title */
 
 .profile-journal-entry h4 {
   margin: 0;
@@ -747,10 +902,15 @@
   font-weight: 800;
 }
 
+/* star for favorited journal entries */
+
 .profile-favorite {
   color: #f0a5d0;
   font-size: 17px;
 }
+
+/* journal entry description */
+/* limits the preview to 2 lines */
 
 .profile-journal-entry > p {
   display: -webkit-box;
@@ -763,12 +923,14 @@
   -webkit-line-clamp: 2;
 }
 
+/* date the journal entry was written */
+
 .profile-journal-entry time {
   color: var(--lyfe-subtle);
   font-size: 10px;
 }
 
-/* FOOTER */
+/* footer at the bottom of the profile page */
 
 .profile-footer {
   display: flex;
@@ -785,7 +947,7 @@
   color: var(--lyfe-hot-pink);
 }
 
-/* HOVER EFFECTS */
+/* adds a smooth transition when hovering over the cards */
 
 .profile-side-card,
 .profile-stat-card,
@@ -795,18 +957,25 @@
     transform 0.2s ease;
 }
 
+/* changes the border color when hovering over a card */
+
 .profile-side-card:hover,
 .profile-stat-card:hover,
 .profile-panel:hover {
   border-color: var(--lyfe-border-hover);
 }
 
-/* TABLET */
+/* layout for tablets and smaller screens */
 
 @media (max-width: 1000px) {
+
+  /* changes the main layout into one column */
+
   .profile-layout {
     grid-template-columns: 1fr;
   }
+
+  /* places the sidebar cards next to each other */
 
   .profile-sidebar {
     display: grid;
@@ -819,12 +988,17 @@
   }
 }
 
-/* SMALL TABLET */
+/* layout for smaller tablets */
 
 @media (max-width: 700px) {
+
+  /* reduces the space around the page */
+
   .profile-page {
     padding: 25px 16px 35px;
   }
+
+  /* stacks the sidebar cards */
 
   .profile-sidebar {
     grid-template-columns: 1fr;
@@ -834,9 +1008,13 @@
     grid-row: auto;
   }
 
+  /* stacks the task completion and mood breakdown cards */
+
   .profile-analytics-grid {
     grid-template-columns: 1fr;
   }
+
+  /* reduces the space between the progress cards */
 
   .profile-stat-grid {
     gap: 9px;
@@ -854,14 +1032,17 @@
     font-size: 25px;
   }
 
+  /* displays mood history in one column */
+
   .profile-mood-history {
     grid-template-columns: 1fr;
   }
 }
 
-/* MOBILE */
+/* layout for mobile devices */
 
 @media (max-width: 450px) {
+
   .profile-heading {
     align-items: flex-start;
   }
@@ -875,6 +1056,8 @@
     font-size: 27px;
   }
 
+  /* stacks the progress heading and date */
+
   .profile-content-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -884,6 +1067,8 @@
     align-self: flex-start;
   }
 
+  /* displays the progress cards in one column */
+
   .profile-stat-grid {
     grid-template-columns: 1fr;
   }
@@ -891,6 +1076,8 @@
   .profile-stat-card {
     padding: 16px;
   }
+
+  /* adjusts the task completion chart for smaller screens */
 
   .profile-progress-content {
     justify-content: space-evenly;
@@ -909,4 +1096,68 @@
   .profile-progress-inner strong {
     font-size: 22px;
   }
+}
+
+/* see more and see less button for journal entries */
+
+.profile-journal-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 18px;
+
+  background: rgba(237, 101, 179, 0.08);
+  border: 1px solid rgba(237, 101, 179, 0.2);
+  border-radius: 12px;
+
+  color: #ed65b3;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* changes the button color when hovering over it */
+
+.profile-journal-toggle:hover {
+  background: rgba(237, 101, 179, 0.15);
+  border-color: rgba(237, 101, 179, 0.4);
+}
+
+/* creates the arrow next to the see more text */
+
+.profile-toggle-arrow {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+/* rotates the arrow when the older entries are showing */
+
+.profile-toggle-arrow.expanded {
+  transform: translateY(2px) rotate(225deg);
+}
+
+/* adds an outline when selecting the button with the keyboard */
+
+.profile-journal-toggle:focus-visible {
+  outline: 2px solid #ed65b3;
+  outline-offset: 3px;
+}
+
+/* adds space between the see more button and older entries */
+
+.profile-older-journals {
+  margin-top: 14px;
 }
