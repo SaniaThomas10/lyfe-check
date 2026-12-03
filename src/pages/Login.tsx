@@ -10,6 +10,11 @@ function Login() {
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<AuthMode>("signin");
+
+  // stores the user's first and last name
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -20,7 +25,7 @@ function Login() {
 
   const isSignUp = mode === "signup";
 
-  // Switch between Sign In and Sign Up
+  // switches between sign in and sign up
   function switchMode() {
     setMode(isSignUp ? "signin" : "signup");
     setPassword("");
@@ -29,20 +34,38 @@ function Login() {
     setShowPassword(false);
   }
 
-  // Email/password sign in and sign up
-  async function handleEmailAuth(event: FormEvent<HTMLFormElement>) {
+  // handles signing in and creating an account
+  async function handleEmailAuth(
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     setError("");
     setMessage("");
 
+    // checks if the user entered their first name
+    if (isSignUp && !firstName.trim()) {
+      setError("Please enter your first name.");
+      return;
+    }
+
+    // checks if the user entered their last name
+    if (isSignUp && !lastName.trim()) {
+      setError("Please enter your last name.");
+      return;
+    }
+
+    // checks if the user entered their email and password
     if (!email.trim() || !password) {
       setError("Please enter your email and password.");
       return;
     }
 
+    // makes sure the password has at least 6 characters
     if (password.length < 6) {
-      setError("Your password must have at least 6 characters.");
+      setError(
+        "Your password must have at least 6 characters."
+      );
       return;
     }
 
@@ -50,11 +73,23 @@ function Login() {
 
     try {
       if (isSignUp) {
+
+        // creates an account and saves the user's information
         const { data, error: signUpError } =
           await supabase.auth.signUp({
             email: email.trim(),
             password,
             options: {
+
+              // saves the user's name to their account
+              data: {
+                first_name: firstName.trim(),
+                last_name: lastName.trim(),
+
+                // combines both names for the profile icon
+                full_name: `${firstName.trim()} ${lastName.trim()}`,
+              },
+
               emailRedirectTo:
                 `${window.location.origin}/login`,
             },
@@ -64,16 +99,22 @@ function Login() {
           throw signUpError;
         }
 
+        // takes the user to the home page if signed in
         if (data.session) {
           navigate("/", { replace: true });
         } else {
+
+          // tells the user to confirm their email
           setMessage(
             "Check your email for a confirmation link. " +
             "Once confirmed, return here to sign in."
           );
+
           setPassword("");
         }
       } else {
+
+        // signs the user into their existing account
         const { error: signInError } =
           await supabase.auth.signInWithPassword({
             email: email.trim(),
@@ -87,6 +128,8 @@ function Login() {
         navigate("/", { replace: true });
       }
     } catch (err) {
+
+      // displays an error if something goes wrong
       setError(
         err instanceof Error
           ? err.message
@@ -97,7 +140,7 @@ function Login() {
     }
   }
 
-  // Google Sign-In through Supabase OAuth
+  // allows the user to sign in with google
   async function handleGoogleSignIn() {
     setError("");
     setMessage("");
@@ -116,7 +159,8 @@ function Login() {
         throw googleError;
       }
 
-      // Browser redirects to Google automatically
+      // browser redirects to google automatically
+
     } catch (err) {
       setError(
         err instanceof Error
@@ -128,11 +172,12 @@ function Login() {
     }
   }
 
-  // Request a password reset email
+  // sends the user an email to reset their password
   async function handlePasswordReset() {
     setError("");
     setMessage("");
 
+    // checks if the user entered their email
     if (!email.trim()) {
       setError(
         "Enter your email address first, then click Forgot password."
@@ -175,10 +220,10 @@ function Login() {
     <main className="login-page">
       <div className="login-container">
 
-        {/* LEFT SIDE: LYFE CHECK BRANDING */}
+        {/* left side of the login page */}
         <section className="login-branding">
 
-          {/* Corrected logo path */}
+          {/* lyfe check logo */}
           <img
             src="/images/lyfe-check-logo.png"
             alt="LYFE CHECK"
@@ -202,6 +247,7 @@ function Login() {
             move through each day with intention.
           </p>
 
+          {/* displays the main features of lyfe check */}
           <div className="login-features">
 
             <div className="login-feature">
@@ -225,9 +271,10 @@ function Login() {
           </div>
         </section>
 
-        {/* RIGHT SIDE: AUTHENTICATION CARD */}
+        {/* right side of the login page */}
         <section className="login-card">
 
+          {/* security icon at the top of the login card */}
           <div className="login-security-icon">
             <svg
               width="23"
@@ -249,6 +296,7 @@ function Login() {
             WELCOME TO LYFECHECK
           </p>
 
+          {/* changes the heading depending on the selected mode */}
           <h2>
             {isSignUp
               ? "Create your space"
@@ -261,7 +309,7 @@ function Login() {
               : "Keep your routines, reflections, and daily progress together."}
           </p>
 
-          {/* Error messages */}
+          {/* displays error messages */}
           {error && (
             <div
               className="auth-alert auth-error"
@@ -271,7 +319,7 @@ function Login() {
             </div>
           )}
 
-          {/* Success messages */}
+          {/* displays success messages */}
           {message && (
             <div
               className="auth-alert auth-success"
@@ -281,17 +329,111 @@ function Login() {
             </div>
           )}
 
-          {/* Email authentication form */}
+          {/* form for signing in or creating an account */}
           <form
             className="login-form"
             onSubmit={handleEmailAuth}
           >
 
+            {/* only displays the name fields when signing up */}
+            {isSignUp && (
+              <>
+
+                {/* first name label */}
+                <label htmlFor="login-first-name">
+                  First Name
+                </label>
+
+                <div className="login-input-wrapper">
+
+                  {/* first name icon */}
+                  <span
+                    className="input-icon"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                    </svg>
+                  </span>
+
+                  {/* gets the user's first name */}
+                  <input
+                    id="login-first-name"
+                    type="text"
+                    placeholder="Enter your first name"
+                    autoComplete="given-name"
+                    value={firstName}
+                    onChange={(event) =>
+                      setFirstName(event.target.value)
+                    }
+                    required
+                  />
+
+                </div>
+
+                {/* last name label */}
+                <label htmlFor="login-last-name">
+                  Last Name
+                </label>
+
+                <div className="login-input-wrapper">
+
+                  {/* last name icon */}
+                  <span
+                    className="input-icon"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                    </svg>
+                  </span>
+
+                  {/* gets the user's last name */}
+                  <input
+                    id="login-last-name"
+                    type="text"
+                    placeholder="Enter your last name"
+                    autoComplete="family-name"
+                    value={lastName}
+                    onChange={(event) =>
+                      setLastName(event.target.value)
+                    }
+                    required
+                  />
+
+                </div>
+
+              </>
+            )}
+
+            {/* email address label */}
             <label htmlFor="login-email">
               Email address
             </label>
 
             <div className="login-input-wrapper">
+
+              {/* email icon */}
               <span
                 className="input-icon"
                 aria-hidden="true"
@@ -299,6 +441,7 @@ function Login() {
                 ✉
               </span>
 
+              {/* gets the user's email address */}
               <input
                 id="login-email"
                 type="email"
@@ -312,6 +455,7 @@ function Login() {
               />
             </div>
 
+            {/* password label and requirements */}
             <div className="password-label-row">
               <label htmlFor="login-password">
                 Password
@@ -322,6 +466,7 @@ function Login() {
 
             <div className="login-input-wrapper">
 
+              {/* password icon */}
               <span
                 className="input-icon"
                 aria-hidden="true"
@@ -329,6 +474,7 @@ function Login() {
                 ♙
               </span>
 
+              {/* gets the user's password */}
               <input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
@@ -346,6 +492,7 @@ function Login() {
                 required
               />
 
+              {/* allows the user to show or hide their password */}
               <button
                 type="button"
                 className="password-toggle"
@@ -363,6 +510,7 @@ function Login() {
 
             </div>
 
+            {/* only displays forgot password when signing in */}
             {!isSignUp && (
               <button
                 type="button"
@@ -374,6 +522,7 @@ function Login() {
               </button>
             )}
 
+            {/* button for signing in or creating an account */}
             <button
               type="submit"
               className="login-submit"
@@ -388,12 +537,12 @@ function Login() {
 
           </form>
 
-          {/* Divider */}
+          {/* separates the email and google login options */}
           <div className="login-divider">
             <span>OR CONTINUE WITH</span>
           </div>
 
-          {/* Google authentication */}
+          {/* allows the user to continue with google */}
           <button
             type="button"
             className="google-login"
@@ -408,7 +557,7 @@ function Login() {
             >
               <path
                 fill="#EA4335"
-                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 5.38 6.56 13.22 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
               />
               <path
                 fill="#4285F4"
@@ -429,7 +578,7 @@ function Login() {
               : "Continue with Google"}
           </button>
 
-          {/* Sign in / Sign up switch */}
+          {/* allows the user to switch between sign in and sign up */}
           <div className="login-switch">
 
             {isSignUp
@@ -446,7 +595,7 @@ function Login() {
 
           </div>
 
-          {/* Security notice */}
+          {/* information about account security */}
           <div className="login-info">
             <span aria-hidden="true">ⓘ</span>
 
@@ -457,6 +606,7 @@ function Login() {
             </p>
           </div>
 
+          {/* text at the bottom of the login card */}
           <p className="login-footer">
             A personal space to plan, check in, and reflect.
           </p>

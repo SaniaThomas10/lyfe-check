@@ -2,5 +2,5 @@ How to save future changes to GitHub
 Every time you finish working on LYFE CHECK, run these three commands in your VS Code terminal:
 
 git add .
-git commit -m "Profile page changes"
+git commit -m "Added the First and Last Name fields to the login page"
 git push
