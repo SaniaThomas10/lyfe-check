@@ -1,0 +1,1049 @@
+
+/* colors used throughout the app */
+
+:root {
+  --theme-card: rgba(28, 21, 32, 0.92);
+  --theme-input: #302530;
+  --theme-item: rgba(255, 255, 255, 0.035);
+  --theme-hover: #392b40;
+  --theme-purple-bg: rgba(137, 82, 245, 0.16);
+  --theme-pink-bg: rgba(213, 34, 120, 0.14);
+  --theme-purple-text: #c5a5ff;
+  --theme-button: #b91d70;
+  --theme-button-hover: #d52278;
+}
+
+/* styles the main cards throughout the app */
+
+.daily-tasks,
+.calendar-month-card,
+.calendar-week-card,
+.calendar-event-manager,
+.mood-tracker,
+.quick-journal,
+.journal-history-section,
+.calendar-page-main,
+.calendar-selected-card,
+.calendar-sidebar-event,
+.calendar-sidebar-empty,
+.calendar-modal {
+  background: var(--theme-card);
+  border: 1px solid var(--lyfe-border);
+  color: var(--lyfe-text);
+  box-shadow: var(--lyfe-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* changes the color of the daily tasks heading */
+
+.tasks-header h2 {
+  color: var(--lyfe-text);
+}
+
+/* displays how many tasks the user has completed */
+
+.tasks-count {
+  background: var(--theme-pink-bg);
+  color: var(--lyfe-soft-pink);
+  border: 1px solid rgba(213, 34, 120, 0.2);
+}
+
+/* styles each task and the form for adding categories */
+
+.task-item,
+.new-category-form {
+  background: var(--theme-item);
+  border: 1px solid var(--lyfe-border);
+}
+
+/* changes the background when hovering over a task */
+
+.task-item:hover {
+  background: var(--theme-hover);
+}
+
+/* changes the color of the task text */
+
+.task-text {
+  color: var(--lyfe-text);
+}
+
+/* crosses out the tasks the user has completed */
+
+.task-text.completed {
+  color: var(--lyfe-muted);
+  text-decoration: line-through;
+}
+
+/* changes the color of the task checkboxes */
+
+.task-label input {
+  accent-color: var(--lyfe-pink);
+  color-scheme: dark;
+}
+
+/* styles the button used to delete a task */
+
+.delete-task {
+  color: var(--lyfe-muted);
+}
+
+/* changes the delete button color when hovering over it */
+
+.delete-task:hover {
+  color: #ff789b;
+}
+
+/* message displayed when the user has no tasks */
+
+.empty-tasks {
+  color: var(--lyfe-muted);
+}
+
+/* message displayed when there is a category error */
+
+.category-error {
+  color: #ff91a4;
+}
+
+/* color for personal tasks */
+
+.category-personal {
+  background: rgba(213, 34, 120, 0.18);
+  color: #f0a5d0;
+}
+
+/* color for school tasks */
+
+.category-school {
+  background: rgba(74, 125, 220, 0.18);
+  color: #a5c5ff;
+}
+
+/* color for work tasks */
+
+.category-work {
+  background: rgba(137, 82, 245, 0.18);
+  color: #c5a5ff;
+}
+
+/* color for health tasks */
+
+.category-health {
+  background: rgba(50, 170, 110, 0.18);
+  color: #8de0af;
+}
+
+/* color for tasks without a specific category */
+
+.category-other {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--lyfe-muted);
+}
+
+/* color for categories created by the user */
+
+.category-custom {
+  background: rgba(230, 150, 65, 0.18);
+  color: #ffc58a;
+}
+
+/* styles the card displaying the task categories */
+
+.task-category-stats {
+  background: var(--theme-card);
+  border-color: var(--lyfe-border);
+}
+
+/* heading for the category statistics */
+
+.task-category-stats h3 {
+  color: var(--lyfe-soft-pink);
+}
+
+/* name of each category */
+
+.category-stat-name {
+  color: var(--lyfe-text);
+}
+
+/* number of completed tasks in each category */
+
+.category-stat-count {
+  color: var(--theme-purple-text);
+}
+
+/* styles the input fields throughout the app */
+/* keeps the text visible when the user clicks out of the input */
+
+.daily-tasks .task-form input[type="text"],
+.daily-tasks .task-form input[type="text"]:focus,
+.daily-tasks .task-form input[type="text"]:not(:focus),
+.daily-tasks .task-form input[type="text"]:active,
+.daily-tasks .task-form input[type="text"]:hover,
+.daily-tasks .task-category-select,
+.quick-journal .quick-journal-form input,
+.quick-journal .quick-journal-form textarea,
+.quick-journal .quick-journal-form select,
+.mini-calendar .calendar-add-form input,
+.mini-calendar .calendar-add-form input[type="time"],
+.journal-page .journal-filters input[type="search"],
+.journal-page .journal-date-filter input[type="date"],
+.calendar-modal form input {
+  background: var(--theme-input) !important;
+  border-color: var(--lyfe-border);
+  color: var(--lyfe-text) !important;
+  -webkit-text-fill-color: var(--lyfe-text) !important;
+  caret-color: var(--lyfe-text);
+  color-scheme: dark;
+  opacity: 1;
+}
+
+/* changes the color of the placeholder text */
+
+.daily-tasks .task-form input[type="text"]::placeholder,
+.quick-journal .quick-journal-form input::placeholder,
+.quick-journal .quick-journal-form textarea::placeholder,
+.mini-calendar .calendar-add-form input::placeholder,
+.journal-page .journal-filters input[type="search"]::placeholder,
+.calendar-modal form input::placeholder {
+  color: var(--lyfe-muted) !important;
+  -webkit-text-fill-color: var(--lyfe-muted) !important;
+  opacity: 1;
+}
+
+/* adds an outline when the user selects an input */
+
+.daily-tasks .task-form input[type="text"]:focus,
+.daily-tasks .task-category-select:focus,
+.quick-journal .quick-journal-form input:focus,
+.quick-journal .quick-journal-form textarea:focus,
+.quick-journal .quick-journal-form select:focus,
+.mini-calendar .calendar-add-form input:focus,
+.journal-page .journal-filters input[type="search"]:focus,
+.journal-page .journal-date-filter input[type="date"]:focus,
+.calendar-modal form input:focus {
+  outline: 2px solid rgba(237, 101, 179, 0.35);
+  outline-offset: 1px;
+  border-color: var(--lyfe-hot-pink);
+}
+
+/* styles the options in the category dropdown */
+
+.daily-tasks .task-category-select option {
+  background: var(--lyfe-surface);
+  color: var(--lyfe-text);
+}
+
+/* keeps the input colors the same when the browser fills them in */
+
+.daily-tasks .task-form input[type="text"]:-webkit-autofill,
+.quick-journal .quick-journal-form input:-webkit-autofill,
+.mini-calendar .calendar-add-form input:-webkit-autofill,
+.calendar-modal form input:-webkit-autofill {
+  -webkit-text-fill-color: var(--lyfe-text) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--theme-input) inset !important;
+  caret-color: var(--lyfe-text);
+}
+
+/* styles the main buttons throughout the app */
+
+.daily-tasks .task-form button,
+.daily-tasks .task-form .save-category-button,
+.calendar-add-button,
+.calendar-add-form button,
+.save-mood-button,
+.quick-journal-form button[type="submit"],
+.calendar-new-event-button,
+.calendar-sidebar-add,
+.calendar-modal-save {
+  background: var(--theme-button);
+  color: #ffffff;
+  border: 1px solid rgba(237, 101, 179, 0.2);
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* changes the color of the buttons when hovering over them */
+
+.daily-tasks .task-form button:hover:not(:disabled),
+.daily-tasks .task-form .save-category-button:hover:not(:disabled),
+.calendar-add-button:hover:not(:disabled),
+.calendar-add-form button:hover:not(:disabled),
+.save-mood-button:hover:not(:disabled),
+.quick-journal-form button[type="submit"]:hover:not(:disabled),
+.calendar-new-event-button:hover:not(:disabled),
+.calendar-sidebar-add:hover:not(:disabled),
+.calendar-modal-save:hover:not(:disabled) {
+  background: var(--theme-button-hover);
+  box-shadow: 0 4px 15px rgba(213, 34, 120, 0.2);
+}
+
+/* changes the appearance of buttons that cannot be clicked */
+
+.daily-tasks .task-form button:disabled,
+.save-mood-button:disabled,
+.quick-journal-form button[type="submit"]:disabled,
+.calendar-modal-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* changes the color of the calendar headings */
+
+.calendar-month-header h2,
+.calendar-manager-header h3 {
+  color: var(--lyfe-text);
+}
+
+/* styles the arrows used to change the calendar month */
+
+.calendar-nav-button {
+  color: var(--lyfe-soft-pink);
+}
+
+/* changes the background when hovering over the calendar arrows */
+
+.calendar-nav-button:hover {
+  background: var(--theme-pink-bg);
+}
+
+/* names of the days of the week */
+
+.calendar-weekday {
+  color: var(--lyfe-muted);
+}
+
+/* styles the individual dates on the calendar */
+
+.calendar-date-cell {
+  color: var(--lyfe-text);
+}
+
+/* changes the background when hovering over a date */
+
+.calendar-date-cell:hover {
+  background: var(--theme-hover);
+}
+
+/* highlights the date selected by the user */
+
+.calendar-date-cell.selected .calendar-day-number {
+  background: var(--lyfe-gradient);
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(213, 34, 120, 0.25);
+}
+
+/* highlights today's date when it is not selected */
+
+.calendar-date-cell.today:not(.selected)
+.calendar-day-number {
+  border-color: var(--lyfe-hot-pink);
+  color: var(--lyfe-soft-pink);
+}
+
+/* changes the color of the dots showing scheduled events */
+
+.calendar-event-dot {
+  background: var(--lyfe-purple);
+}
+
+/* line separating the weekly schedule heading from the calendar */
+
+.calendar-week-header {
+  border-bottom-color: var(--lyfe-border);
+}
+
+/* heading for the weekly schedule */
+
+.calendar-week-header h3 {
+  color: var(--lyfe-soft-pink);
+}
+
+/* displays how many events are scheduled for the week */
+
+.calendar-week-header > span {
+  color: var(--lyfe-muted);
+}
+
+/* lines separating each day of the week */
+
+.calendar-week-day {
+  border-right-color: var(--lyfe-border);
+}
+
+/* names of the days in the weekly schedule */
+
+.calendar-week-date {
+  color: var(--lyfe-muted);
+}
+
+/* dates displayed in the weekly schedule */
+
+.calendar-week-date strong {
+  color: var(--lyfe-text);
+}
+
+/* changes the color of the selected day */
+
+.calendar-week-day.active .calendar-week-date {
+  color: var(--lyfe-soft-pink);
+}
+
+/* highlights the number of the selected date */
+
+.calendar-week-day.active .calendar-week-date strong {
+  background: var(--lyfe-gradient);
+  color: #ffffff;
+}
+
+/* name of each event in the weekly schedule */
+
+.event-pill-title {
+  color: var(--lyfe-text);
+}
+
+/* styles the purple calendar events */
+
+.calendar-event-pill.purple {
+  background: rgba(137, 82, 245, 0.16);
+  border-color: rgba(137, 82, 245, 0.35);
+  color: #c5a5ff;
+}
+
+/* styles the pink calendar events */
+
+.calendar-event-pill.pink {
+  background: rgba(213, 34, 120, 0.16);
+  border-color: rgba(213, 34, 120, 0.35);
+  color: #f0a5d0;
+}
+
+/* styles the teal calendar events */
+
+.calendar-event-pill.teal {
+  background: rgba(45, 180, 165, 0.14);
+  border-color: rgba(45, 180, 165, 0.3);
+  color: #8ee0d3;
+}
+
+/* description under the selected day heading */
+
+.calendar-manager-header p {
+  color: var(--lyfe-muted);
+}
+
+/* styles the events for the selected day */
+
+.calendar-selected-event {
+  background: var(--theme-item);
+  border: 1px solid var(--lyfe-border);
+}
+
+/* name of the selected day's event */
+
+.calendar-selected-event strong {
+  color: var(--lyfe-text);
+}
+
+/* time of the selected day's event */
+
+.calendar-selected-event span {
+  color: var(--lyfe-muted);
+}
+
+/* styles the buttons for each event */
+
+.calendar-selected-event button {
+  color: var(--lyfe-muted);
+}
+
+/* changes the button color when hovering over it */
+
+.calendar-selected-event button:hover {
+  color: #ff789b;
+}
+
+/* message displayed when there are no events for the selected day */
+
+.calendar-no-events {
+  color: var(--lyfe-muted);
+}
+
+/* heading for the mood tracker on the home page */
+
+.mood-header h2 {
+  color: var(--lyfe-text);
+}
+
+/* description under the mood tracker heading */
+
+.mood-header p {
+  color: var(--lyfe-muted);
+}
+
+/* changes the color of the heart in the mood tracker */
+
+.mood-heart {
+  color: var(--lyfe-hot-pink);
+}
+
+/* styles each mood the user can select */
+
+.mood-option {
+  background: var(--theme-item);
+  border-color: var(--lyfe-border);
+}
+
+/* changes the background when hovering over a mood */
+
+.mood-option:hover {
+  background: var(--theme-hover);
+  border-color: var(--lyfe-border-hover);
+}
+
+/* highlights the mood selected by the user */
+
+.mood-option.selected {
+  background: var(--theme-purple-bg);
+  border: 2px solid var(--lyfe-purple);
+}
+
+/* name of each mood */
+
+.mood-name {
+  color: var(--lyfe-text);
+}
+
+/* changes the name color of the selected mood */
+
+.mood-option.selected .mood-name {
+  color: var(--theme-purple-text);
+}
+
+/* message displayed after the user saves their mood */
+
+.mood-confirmation {
+  color: var(--lyfe-soft-pink);
+}
+
+/* adds an outline when selecting a mood or button with the keyboard */
+
+.mood-option:focus-visible,
+.save-mood-button:focus-visible {
+  outline-color: var(--lyfe-hot-pink);
+}
+
+/* heading for the quick journal */
+
+.quick-journal-header h2 {
+  color: var(--lyfe-text);
+}
+
+/* description under the quick journal heading */
+
+.quick-journal-header p {
+  color: var(--lyfe-muted);
+}
+
+/* changes the color of the journal icon */
+
+.journal-icon {
+  color: var(--lyfe-hot-pink);
+}
+
+/* labels for the journal input fields */
+
+.quick-journal-form label {
+  color: var(--lyfe-text);
+}
+
+/* message displayed after saving a journal entry */
+
+.journal-message {
+  color: var(--lyfe-soft-pink);
+}
+
+/* styles the section for adding a mood to a journal entry */
+
+.journal-mood-selector {
+  background: var(--theme-item);
+  border-color: var(--lyfe-border);
+}
+
+/* heading for the journal mood section */
+
+.journal-mood-selector h3 {
+  color: var(--lyfe-soft-pink);
+}
+
+/* changes the color of the optional text */
+
+.journal-mood-selector h3 span {
+  color: var(--lyfe-muted);
+}
+
+/* styles the moods the user can add to a journal entry */
+
+.quick-journal .journal-mood-option {
+  background: var(--theme-input);
+  color: var(--lyfe-muted);
+  border-color: var(--lyfe-border);
+}
+
+/* changes the background when hovering over a journal mood */
+
+.quick-journal .journal-mood-option:hover {
+  background: var(--theme-hover);
+  color: var(--lyfe-text);
+}
+
+/* highlights the mood selected for the journal entry */
+
+.quick-journal .journal-mood-option.selected {
+  background: var(--theme-purple-bg);
+  color: var(--theme-purple-text);
+  border-color: var(--lyfe-purple);
+}
+
+/* line separating the selected mood from the journal entry */
+
+.journal-selected-mood {
+  border-top-color: var(--lyfe-border);
+}
+
+/* displays the selected mood and the option to remove it */
+
+.journal-selected-mood span,
+.quick-journal .journal-clear-mood {
+  color: var(--theme-purple-text);
+}
+
+/* changes the color when hovering over the clear mood button */
+
+.quick-journal .journal-clear-mood:hover {
+  color: var(--lyfe-soft-pink);
+}
+
+/* heading for the past journal entries */
+
+.journal-history-header h2 {
+  color: var(--lyfe-text);
+}
+
+/* displays the number of saved journal entries */
+
+.journal-history-header span {
+  color: var(--lyfe-muted);
+}
+
+/* labels for filtering journal entries by date or favorites */
+
+.journal-date-filter label,
+.journal-favorites-filter {
+  color: var(--lyfe-text);
+}
+
+/* changes the color of the favorites checkbox */
+
+.journal-favorites-filter input[type="checkbox"] {
+  accent-color: var(--lyfe-pink);
+}
+
+/* styles the section for filtering journal entries by mood */
+
+.journal-mood-filter {
+  background: var(--theme-item);
+  border-color: var(--lyfe-border);
+}
+
+/* heading for the journal mood filters */
+
+.journal-mood-filter-header h3 {
+  color: var(--lyfe-soft-pink);
+}
+
+/* styles each mood the user can filter by */
+
+.journal-page .journal-filter-mood {
+  background: var(--theme-input);
+  color: var(--lyfe-muted);
+  border-color: var(--lyfe-border);
+}
+
+/* changes the background when hovering over a mood filter */
+
+.journal-page .journal-filter-mood:hover {
+  background: var(--theme-hover);
+  color: var(--lyfe-text);
+}
+
+/* highlights the mood the user is filtering by */
+
+.journal-page .journal-filter-mood.selected {
+  background: var(--theme-purple-bg);
+  color: var(--theme-purple-text);
+  border-color: var(--lyfe-purple);
+}
+
+/* styles each saved journal entry */
+
+.journal-entry-card {
+  background: var(--theme-item);
+  border-color: var(--lyfe-border);
+  color: var(--lyfe-text);
+}
+
+/* title of the journal entry */
+
+.journal-entry-header h3 {
+  color: var(--lyfe-text);
+}
+
+/* date and time the journal entry was written */
+
+.journal-entry-header time {
+  color: var(--lyfe-muted);
+}
+
+/* changes the color of what the user wrote */
+
+.journal-entry-content {
+  color: var(--lyfe-text);
+}
+
+/* displays the mood associated with the journal entry */
+
+.journal-entry-mood {
+  background: var(--theme-purple-bg);
+  border-color: rgba(137, 82, 245, 0.3);
+  color: var(--theme-purple-text);
+}
+
+/* styles the button used to favorite a journal entry */
+
+.journal-favorite-button {
+  color: var(--lyfe-soft-pink);
+}
+
+/* changes the favorite button color when hovering over it */
+
+.journal-favorite-button:hover {
+  color: var(--lyfe-hot-pink);
+}
+
+/* styles the button used to delete a journal entry */
+
+.journal-delete-button {
+  background: rgba(220, 60, 90, 0.12);
+  color: #ff91a4;
+}
+
+/* changes the delete button background when hovering over it */
+
+.journal-delete-button:hover {
+  background: rgba(220, 60, 90, 0.24);
+}
+
+/* styles the buttons used to refresh and clear journal filters */
+
+.journal-refresh-button,
+.journal-clear-date,
+.journal-clear-all-filters {
+  background: var(--theme-purple-bg);
+  border-color: rgba(137, 82, 245, 0.3);
+  color: var(--theme-purple-text);
+}
+
+/* changes the background when hovering over the filter buttons */
+
+.journal-refresh-button:hover,
+.journal-clear-date:hover:not(:disabled),
+.journal-clear-all-filters:hover {
+  background: rgba(137, 82, 245, 0.28);
+}
+
+/* styles the button used to clear the selected mood filter */
+
+.journal-clear-mood-filter {
+  color: var(--theme-purple-text);
+}
+
+/* message displayed when there are no journal entries */
+
+.journal-empty {
+  color: var(--lyfe-muted);
+}
+
+/* changes the border color of the selected journal mood */
+
+.journal-selected-mood {
+  border-color: var(--lyfe-border);
+}
+
+/* changes the text color on the calendar page */
+
+.calendar-page {
+  color: var(--lyfe-text);
+}
+
+/* heading at the top of the calendar page */
+
+.calendar-page-heading h1 {
+  color: var(--lyfe-text);
+}
+
+/* description under the calendar page heading */
+
+.calendar-page-heading p {
+  color: var(--lyfe-muted);
+}
+
+/* styles the buttons used to switch between month and week views */
+
+.calendar-view-toggle {
+  background: var(--theme-input);
+  border-color: var(--lyfe-border);
+}
+
+/* changes the text color of the calendar view buttons */
+
+.calendar-view-toggle button {
+  color: var(--lyfe-muted);
+}
+
+/* highlights the calendar view selected by the user */
+
+.calendar-view-toggle button.active {
+  background: var(--theme-button);
+  color: #ffffff;
+}
+
+/* styles the button used to return to today's date */
+
+.calendar-today-button {
+  background: var(--theme-purple-bg);
+  border-color: rgba(137, 82, 245, 0.3);
+  color: var(--theme-purple-text);
+}
+
+/* changes the background when hovering over the today button */
+
+.calendar-today-button:hover {
+  background: rgba(137, 82, 245, 0.28);
+}
+
+/* line separating the month heading from the calendar */
+
+.calendar-page-month-header {
+  border-bottom-color: var(--lyfe-border);
+}
+
+/* displays the current month and year */
+
+.calendar-page-month-header h2 {
+  color: var(--lyfe-text);
+}
+
+/* styles the arrows used to change the month */
+
+.calendar-page-month-header button {
+  color: var(--lyfe-soft-pink);
+}
+
+/* changes the background when hovering over the month arrows */
+
+.calendar-page-month-header button:hover {
+  background: var(--theme-pink-bg);
+  color: var(--lyfe-text);
+}
+
+/* line separating the weekday names from the calendar dates */
+
+.calendar-page-weekdays {
+  border-bottom-color: var(--lyfe-border);
+}
+
+/* names of the days of the week on the calendar page */
+
+.calendar-page-weekdays div {
+  color: var(--lyfe-muted);
+}
+
+/* styles the individual boxes on the calendar */
+
+.calendar-page-day,
+.calendar-page-empty {
+  background: transparent;
+  border-right-color: var(--lyfe-border);
+  border-bottom-color: var(--lyfe-border);
+}
+
+/* changes the color of the calendar dates */
+
+.calendar-page-day {
+  color: var(--lyfe-text);
+}
+
+/* changes the background when hovering over a calendar date */
+
+.calendar-page-day:hover {
+  background: var(--theme-hover);
+}
+
+/* highlights the calendar box selected by the user */
+
+.calendar-page-day.selected {
+  background: var(--theme-purple-bg);
+}
+
+/* highlights the number of the selected date */
+
+.calendar-page-day.selected .calendar-page-day-number {
+  background: var(--lyfe-gradient);
+  color: #ffffff;
+}
+
+/* highlights today's date when it is not selected */
+
+.calendar-page-day.today:not(.selected)
+.calendar-page-day-number {
+  border-color: var(--lyfe-hot-pink);
+  color: var(--lyfe-soft-pink);
+}
+
+/* styles the events displayed inside the calendar */
+
+.calendar-page-event-pill {
+  background: var(--theme-purple-bg);
+  border-color: rgba(137, 82, 245, 0.3);
+  color: var(--theme-purple-text);
+}
+
+/* changes the color of the dots next to calendar events */
+
+.calendar-page-event-dot {
+  background: var(--lyfe-purple);
+}
+
+/* displays when there are more events on a calendar date */
+
+.calendar-page-more {
+  color: var(--lyfe-muted);
+}
+
+/* changes the color of the calendar sidebar label */
+
+.calendar-sidebar-label {
+  color: var(--lyfe-soft-pink);
+}
+
+/* heading for the selected date */
+
+.calendar-selected-card h2 {
+  color: var(--lyfe-text);
+}
+
+/* heading for the events on the selected date */
+
+.calendar-selected-card h3 {
+  color: var(--lyfe-muted);
+}
+
+/* label displayed when the selected date is today */
+
+.calendar-today-tag {
+  background: var(--theme-pink-bg);
+  color: var(--lyfe-soft-pink);
+}
+
+/* adds a purple border to the events in the calendar sidebar */
+
+.calendar-sidebar-event {
+  border-left: 4px solid var(--lyfe-purple);
+}
+
+/* name of the event in the calendar sidebar */
+
+.calendar-sidebar-event-info strong {
+  color: var(--lyfe-text);
+}
+
+/* time of the event in the calendar sidebar */
+
+.calendar-sidebar-event-info span {
+  color: var(--lyfe-muted);
+}
+
+/* styles the buttons used to manage calendar events */
+
+.calendar-sidebar-event-actions button {
+  background: var(--theme-purple-bg);
+  color: var(--theme-purple-text);
+}
+
+/* changes the background when hovering over the event buttons */
+
+.calendar-sidebar-event-actions button:hover {
+  background: rgba(137, 82, 245, 0.3);
+}
+
+/* message displayed when there are no calendar events */
+
+.calendar-sidebar-empty {
+  color: var(--lyfe-muted);
+}
+
+/* darkens the page when the add event popup is open */
+
+.calendar-modal-backdrop {
+  background: rgba(10, 5, 14, 0.75);
+  backdrop-filter: blur(5px);
+}
+
+/* heading at the top of the add event popup */
+
+.calendar-modal-header h2 {
+  color: var(--lyfe-text);
+}
+
+/* styles the button used to close the popup */
+
+.calendar-modal-header button {
+  color: var(--lyfe-muted);
+}
+
+/* changes the close button color when hovering over it */
+
+.calendar-modal-header button:hover {
+  color: var(--lyfe-hot-pink);
+}
+
+/* labels for the event input fields */
+
+.calendar-modal label {
+  color: var(--lyfe-text);
+}
+
+/* styles the button used to cancel adding an event */
+
+.calendar-modal-cancel {
+  background: var(--theme-input);
+  border-color: var(--lyfe-border);
+  color: var(--lyfe-text);
+}
+
+/* changes the cancel button background when hovering over it */
+
+.calendar-modal-cancel:hover {
+  background: var(--theme-hover);
+}
+
+/* changes the color of the descriptions at the top of each page */
+
+.todo-page-header p,
+.journal-page-header p {
+  color: var(--lyfe-muted);
+}
