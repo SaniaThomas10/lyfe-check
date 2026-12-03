@@ -208,8 +208,7 @@ GitHub Repository:
 https://github.com/SaniaThomas10/Final-Project-LYFECHECK
 
 Live Application:
-[Insert Vercel deployment URL]
-
+https://final-project-lyfecheck.vercel.app
 ## Future Development
 
 Future development of the original LYFE CHECK thesis project may include:
