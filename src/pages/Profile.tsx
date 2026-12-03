@@ -31,7 +31,6 @@ type MoodHistory = Record<string, MoodName>;
 const USER = {
   name: "Sania Thomas",
   email: "s.thomas26@ncf.edu",
-  school: "New College of Florida",
 };
 
 // keys used to get the saved data from local storage
@@ -286,17 +285,13 @@ function Profile() {
               {initials}
             </div>
 
+            {/* displays the user's name */}
             <h2>{USER.name}</h2>
 
+            {/* displays the user's email */}
             <p className="profile-email">
               {USER.email}
             </p>
-
-            {/* user's school information */}
-            <div className="profile-school">
-              <span>🎓</span>
-              {USER.school}
-            </div>
 
             <div className="profile-member-label">
               LYFE CHECK MEMBER

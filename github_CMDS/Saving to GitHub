@@ -2,5 +2,5 @@ How to save future changes to GitHub
 Every time you finish working on LYFE CHECK, run these three commands in your VS Code terminal:
 
 git add .
-git commit -m "Added a Theme file for the over all aesthetic"
+git commit -m "Got rid of NCF badge"
 git push
