@@ -1,9 +1,11 @@
 
 import { useState, useEffect } from "react";
+import TaskList from "./TaskList";
+import CategoryStats, { getCategoryIcon } from "./CategoryStats";
 import "./DailyTasks.css";
 
 // defines the information stored for each task
-type Task = {
+export type Task = {
   id: string;
   text: string;
   completed: boolean;
@@ -28,7 +30,7 @@ const DEFAULT_CATEGORIES = [
   "Other",
 ];
 
-// daily tasks component
+// parent component that manages shared task state
 function DailyTasks({
   showCategoryStats = false,
 }: DailyTasksProps) {
@@ -123,6 +125,13 @@ function DailyTasks({
     }
   }, [categories]);
 
+  // changes the selected task category
+  function selectCategory(category: string) {
+    setSelectedCategory(category);
+    setCategoryError("");
+    setNewCategory("");
+  }
+
   // creates a new custom category
   function addCategory() {
     const categoryName = newCategory.trim();
@@ -187,7 +196,7 @@ function DailyTasks({
       category: selectedCategory,
     };
 
-    // adds the task to the existing list
+    // adds the task to the shared state
     setTasks((previousTasks) => [
       ...previousTasks,
       task,
@@ -212,7 +221,7 @@ function DailyTasks({
     );
   }
 
-  // deletes a task
+  // deletes a task from the shared state
   function deleteTask(id: string) {
     setTasks((previousTasks) =>
       previousTasks.filter(
@@ -221,123 +230,10 @@ function DailyTasks({
     );
   }
 
-  // returns a color class based on the task category
-  function getCategoryClass(category: string) {
-    switch (category.toLowerCase()) {
-      case "personal":
-        return "category-personal";
-
-      case "school":
-        return "category-school";
-
-      case "work":
-        return "category-work";
-
-      case "health":
-        return "category-health";
-
-      case "other":
-      case "uncategorized":
-        return "category-other";
-
-      default:
-        return "category-custom";
-    }
-  }
-
-  // returns an icon based on the category
-  function getCategoryIcon(category: string) {
-    switch (category.toLowerCase()) {
-      case "personal":
-        return "🌱";
-
-      case "school":
-        return "📚";
-
-      case "work":
-        return "💼";
-
-      case "health":
-        return "💧";
-
-      case "fitness":
-      case "gym":
-      case "exercise":
-        return "🏃";
-
-      case "shopping":
-        return "🛍️";
-
-      case "finance":
-        return "💰";
-
-      case "home":
-        return "🏠";
-
-      case "other":
-        return "📌";
-
-      case "uncategorized":
-        return "📋";
-
-      default:
-        return "🏷️";
-    }
-  }
-
   // counts the number of completed tasks
   const completedCount = tasks.filter(
     (task) => task.completed
   ).length;
-
-  // collects all saved categories and categories used by tasks
-  const allCategories = [
-    ...new Set([
-      ...categories,
-      ...tasks.map(
-        (task) => task.category || "Uncategorized"
-      ),
-    ]),
-  ];
-
-  // calculates the progress of each category
-  const categoryStats = allCategories
-    .map((category) => {
-
-      // finds all tasks belonging to the category
-      const categoryTasks = tasks.filter(
-        (task) =>
-          (task.category || "Uncategorized") === category
-      );
-
-      // counts completed tasks within the category
-      const completed = categoryTasks.filter(
-        (task) => task.completed
-      ).length;
-
-      // counts the total tasks within the category
-      const total = categoryTasks.length;
-
-      // calculates the completion percentage
-      const percentage =
-        total > 0
-          ? Math.round((completed / total) * 100)
-          : 0;
-
-      return {
-        name: category,
-        completed,
-        total,
-        percentage,
-      };
-    })
-
-    // shows categories that have tasks or were created by the user
-    .filter(
-      (category) =>
-        category.total > 0 ||
-        !DEFAULT_CATEGORIES.includes(category.name)
-    );
 
   return (
     <div
@@ -352,12 +248,14 @@ function DailyTasks({
 
         {/* section heading */}
         <div className="tasks-header">
+
           <h2>Today's Tasks</h2>
 
           {/* displays the completed task count */}
           <span className="tasks-count">
             {completedCount} of {tasks.length} completed
           </span>
+
         </div>
 
         {/* form for adding tasks */}
@@ -380,43 +278,58 @@ function DailyTasks({
             aria-label="New task"
           />
 
-          {/* category selection and add button */}
-          <div className="task-form-bottom">
+          {/* displays categories as selectable pills */}
+          <div
+            className="task-category-options"
+            role="group"
+            aria-label="Task category"
+          >
 
-            <select
-              className="task-category-select"
-              value={selectedCategory}
-              aria-label="Task category"
-              onChange={(event) => {
-                setSelectedCategory(event.target.value);
-                setCategoryError("");
-                setNewCategory("");
-              }}
-            >
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={
+                  selectedCategory === category
+                    ? "task-category-pill selected"
+                    : "task-category-pill"
+                }
+                onClick={() =>
+                  selectCategory(category)
+                }
+                aria-pressed={
+                  selectedCategory === category
+                }
+              >
 
-              {/* displays all available categories */}
-              {categories.map((category) => (
-                <option
-                  key={category}
-                  value={category}
+                <span
+                  className="task-category-pill-icon"
+                  aria-hidden="true"
                 >
-                  {category}
-                </option>
-              ))}
+                  {getCategoryIcon(category)}
+                </span>
 
-              {/* option for creating a custom category */}
-              <option value="__new__">
-                + Create category
-              </option>
+                {category}
 
-            </select>
+              </button>
+            ))}
 
-            {/* button for adding a task */}
+            {/* button for creating a custom category */}
             <button
-              type="submit"
-              disabled={selectedCategory === "__new__"}
+              type="button"
+              className={
+                selectedCategory === "__new__"
+                  ? "task-category-pill create-category-pill selected"
+                  : "task-category-pill create-category-pill"
+              }
+              onClick={() =>
+                selectCategory("__new__")
+              }
+              aria-pressed={
+                selectedCategory === "__new__"
+              }
             >
-              + Add
+              + Create category
             </button>
 
           </div>
@@ -463,161 +376,33 @@ function DailyTasks({
             </p>
           )}
 
+          {/* button for adding a task */}
+          <button
+            type="submit"
+            className="add-task-button"
+            disabled={selectedCategory === "__new__"}
+          >
+            + Add
+          </button>
+
         </form>
 
-        {/* message when no tasks exist */}
-        {tasks.length === 0 && (
-          <p className="empty-tasks">
-            No tasks yet. Add your first task!
-          </p>
-        )}
-
-        {/* displays all tasks */}
-        <div className="tasks-list">
-
-          {tasks.map((task) => {
-
-            // gives older tasks a default category
-            const category =
-              task.category || "Uncategorized";
-
-            return (
-              <div
-                className="task-item"
-                key={task.id}
-              >
-
-                {/* task completion checkbox */}
-                <label className="task-label">
-
-                  <input
-                    type="checkbox"
-                    checked={task.completed}
-                    onChange={() =>
-                      toggleTask(task.id)
-                    }
-                  />
-
-                  {/* holds the task name and category */}
-                  <span className="task-details">
-
-                    <span
-                      className={
-                        task.completed
-                          ? "task-text completed"
-                          : "task-text"
-                      }
-                    >
-                      {task.text}
-                    </span>
-
-                    {/* displays the task category */}
-                    <span
-                      className={
-                        `task-category ${getCategoryClass(category)}`
-                      }
-                    >
-                      {category}
-                    </span>
-
-                  </span>
-
-                </label>
-
-                {/* button for deleting a task */}
-                <button
-                  type="button"
-                  className="delete-task"
-                  onClick={() =>
-                    deleteTask(task.id)
-                  }
-                  aria-label={`Delete ${task.text}`}
-                >
-                  ×
-                </button>
-
-              </div>
-            );
-          })}
-
-        </div>
+        {/* shares task state with the first child component */}
+        <TaskList
+          tasks={tasks}
+          toggleTask={toggleTask}
+          deleteTask={deleteTask}
+        />
 
       </section>
 
-      {/* only displays category statistics on the to-do page */}
+      {/* shares task state with the second child component */}
       {showCategoryStats && (
-        <aside className="task-category-stats">
-
-          {/* category statistics heading */}
-          <h3>BY CATEGORY</h3>
-
-          {/* message when no categories are being used */}
-          {categoryStats.length === 0 && (
-            <p className="category-stats-empty">
-              Add a task to start tracking your category progress.
-            </p>
-          )}
-
-          {/* displays the progress of each category */}
-          <div className="category-stats-list">
-
-            {categoryStats.map((category) => (
-              <div
-                className="category-stat-item"
-                key={category.name}
-              >
-
-                {/* displays the category name and task count */}
-                <div className="category-stat-header">
-
-                  <span className="category-stat-name">
-
-                    <span
-                      className="category-stat-icon"
-                      aria-hidden="true"
-                    >
-                      {getCategoryIcon(category.name)}
-                    </span>
-
-                    {category.name}
-
-                  </span>
-
-                  {/* displays completed tasks out of total tasks */}
-                  <span className="category-stat-count">
-                    {category.completed}/{category.total}
-                  </span>
-
-                </div>
-
-                {/* displays the category progress bar */}
-                <div
-                  className="category-progress-track"
-                  role="progressbar"
-                  aria-label={`${category.name} completion`}
-                  aria-valuenow={category.percentage}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuetext={
-                    `${category.completed} of ${category.total} tasks completed`
-                  }
-                >
-
-                  <div
-                    className="category-progress-fill"
-                    style={{
-                      width: `${category.percentage}%`,
-                    }}
-                  />
-
-                </div>
-
-              </div>
-            ))}
-
-          </div>
-
-        </aside>
+        <CategoryStats
+          tasks={tasks}
+          categories={categories}
+          defaultCategories={DEFAULT_CATEGORIES}
+        />
       )}
 
     </div>

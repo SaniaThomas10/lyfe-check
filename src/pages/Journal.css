@@ -27,7 +27,7 @@
 /* journal layout */
 .journal-layout {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -41,7 +41,7 @@
 .journal-history-section {
   background: #ffffff;
   border-radius: 16px;
-  padding: 24px;
+  padding: 18px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
   color: #1f1f1f;
 }
@@ -58,7 +58,7 @@
 .journal-history-header h2 {
   margin: 0;
   color: #1f1f1f;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 700;
 }
 
@@ -117,19 +117,15 @@
   cursor: pointer;
 }
 
-
 /* mood filter section */
-
 .journal-mood-filter {
-  padding: 14px;
+  padding: 12px;
   background-color: #f8f5fc;
   border: 1px solid #eae3f3;
   border-radius: 12px;
 }
 
-
 /* mood filter heading */
-
 .journal-mood-filter-header {
   display: flex;
   align-items: center;
@@ -145,26 +141,22 @@
   font-weight: 700;
 }
 
-
 /* holds the mood filter buttons */
-
 .journal-filter-mood-options {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 
-
 /* individual mood filter button */
-
 .journal-page .journal-filter-mood {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
 
-  padding: 7px 11px;
+  padding: 6px 9px;
   border: 1px solid transparent;
   border-radius: 20px;
 
@@ -172,7 +164,7 @@
   color: #555555;
 
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
 
@@ -181,34 +173,26 @@
               color 0.2s ease;
 }
 
-
 /* changes the filter button when hovered */
-
 .journal-page .journal-filter-mood:hover {
   background-color: #e9dff5;
   color: #7041b4;
 }
 
-
 /* highlights the active mood filter */
-
 .journal-page .journal-filter-mood.selected {
   background-color: #e9dcff;
   color: #7041b4;
   border-color: #9b76c9;
 }
 
-
 /* keyboard focus for mood filters */
-
 .journal-page .journal-filter-mood:focus-visible {
   outline: 2px solid #9b76c9;
   outline-offset: 2px;
 }
 
-
 /* clears the selected mood filter */
-
 .journal-clear-mood-filter {
   padding: 4px 8px;
   border: none;
@@ -223,9 +207,7 @@
   text-decoration: underline;
 }
 
-
 /* clears all active filters */
-
 .journal-clear-all-filters {
   align-self: flex-start;
   padding: 8px 12px;
@@ -242,29 +224,23 @@
   background-color: #e9dcff;
 }
 
-
 /* journal entry list */
-
 .journal-entry-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-
 /* journal entry card */
-
 .journal-entry-card {
-  padding: 18px;
+  padding: 14px;
   background: #f8f7fc;
   border: 1px solid #eae5f3;
   border-radius: 12px;
   color: #1f1f1f;
 }
 
-
 /* journal entry header */
-
 .journal-entry-header {
   display: flex;
   justify-content: space-between;
@@ -284,9 +260,7 @@
   font-size: 0.85rem;
 }
 
-
 /* mood label displayed on a saved journal entry */
-
 .journal-entry-mood {
   display: flex;
   align-items: center;
@@ -306,9 +280,7 @@
   font-weight: 600;
 }
 
-
 /* journal entry content */
-
 .journal-entry-content {
   margin: 16px 0;
   line-height: 1.6;
@@ -317,9 +289,7 @@
   color: #1f1f1f;
 }
 
-
 /* favorite button */
-
 .journal-favorite-button {
   border: none;
   background: transparent;
@@ -332,9 +302,7 @@
   color: #7952a8;
 }
 
-
 /* journal buttons */
-
 .journal-delete-button,
 .journal-refresh-button {
   border: none;
@@ -344,9 +312,7 @@
   font: inherit;
 }
 
-
 /* delete button */
-
 .journal-delete-button {
   background: #fce8e8;
   color: #a52a2a;
@@ -356,9 +322,7 @@
   background: #f8d4d4;
 }
 
-
 /* refresh button */
-
 .journal-refresh-button {
   margin-top: 12px;
   background: #eee7f8;
@@ -369,18 +333,14 @@
   background: #e0d3f3;
 }
 
-
 /* empty journal message */
-
 .journal-empty {
   color: #555555;
   text-align: center;
   padding: 30px 12px;
 }
 
-
 /* date filter section */
-
 .journal-date-filter {
   display: flex;
   align-items: center;
@@ -388,18 +348,14 @@
   gap: 12px;
 }
 
-
 /* date filter label */
-
 .journal-date-filter label {
   color: #222222;
   font-size: 14px;
   font-weight: 600;
 }
 
-
 /* date selection input */
-
 .journal-page .journal-date-filter input[type="date"] {
   padding: 10px 14px;
   border: 1px solid #dddddd;
@@ -411,9 +367,7 @@
   font-size: 14px;
 }
 
-
 /* clear date button */
-
 .journal-clear-date {
   padding: 10px 14px;
   border: 1px solid #dddddd;
@@ -425,33 +379,25 @@
   cursor: pointer;
 }
 
-
 /* clear date button hover */
-
 .journal-clear-date:hover:not(:disabled) {
   background-color: #e6d9ff;
 }
 
-
 /* disabled clear date button */
-
 .journal-clear-date:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-
 /* responsive layout */
-
 @media (max-width: 850px) {
   .journal-layout {
     grid-template-columns: 1fr;
   }
 }
 
-
 /* adjusts the layout for smaller screens */
-
 @media (max-width: 600px) {
   .journal-page {
     padding: 20px 14px;
@@ -475,9 +421,7 @@
   }
 }
 
-
 /* reduces animations when requested by the user */
-
 @media (prefers-reduced-motion: reduce) {
   .journal-page .journal-filter-mood {
     transition: none;

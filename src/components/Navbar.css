@@ -1,8 +1,4 @@
 
-/* ==========================================
-   LYFE CHECK — DARK CHROME NAVIGATION
-   ========================================== */
-
 .navbar {
   width: 100%;
   position: relative;
@@ -105,12 +101,12 @@
   justify-content: center;
   align-items: center;
 
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
 
   flex-shrink: 0;
 
-  border: 2px solid rgba(240, 165, 208, 0.6);
+  border: 3px solid rgba(240, 165, 208, 0.85);
   border-radius: 50%;
 
   background:
@@ -122,11 +118,11 @@
     );
 
   box-shadow:
-    0 0 16px rgba(213, 34, 120, 0.15);
+    0 0 24px rgba(213, 34, 120, 0.35);
 
   /* styling for the user's initials */
   color: #fff5fa;
-  font-size: 16px;
+  font-size: 23px;
   font-weight: 800;
   letter-spacing: 0.5px;
   text-decoration: none;
@@ -140,9 +136,9 @@
 .navbar-profile:hover,
 .navbar-profile.active {
   box-shadow:
-    0 0 22px rgba(213, 34, 120, 0.45);
+    0 0 30px rgba(213, 34, 120, 0.65);
 
-  transform: scale(1.05);
+  transform: scale(1.08);
 }
 
 /* navigation links */
@@ -187,9 +183,7 @@
   border-bottom-color: var(--lyfe-hot-pink);
 }
 
-/* ==========================================
-   RESPONSIVE NAVIGATION
-   ========================================== */
+/* responsive navigation */
 
 @media (max-width: 650px) {
 
@@ -210,12 +204,12 @@
     font-size: 12px;
   }
 
-  /* makes the profile icon smaller on mobile */
+  /* adjusts the profile icon for mobile */
 
   .navbar-profile {
-    width: 36px;
-    height: 36px;
-    font-size: 13px;
+    width: 50px;
+    height: 50px;
+    font-size: 18px;
   }
 
   .navbar-links {

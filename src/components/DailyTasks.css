@@ -107,43 +107,6 @@
   caret-color: #000000;
 }
 
-/* holds the category dropdown and add button */
-.task-form-bottom {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  width: 100%;
-}
-
-/* category dropdown */
-.daily-tasks .task-category-select {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #dddddd;
-  border-radius: 10px;
-  background-color: #ffffff !important;
-  color: #333333 !important;
-  -webkit-text-fill-color: #333333 !important;
-  font-size: 14px;
-  font-family: inherit;
-  cursor: pointer;
-  color-scheme: light;
-}
-
-/* category dropdown options */
-.daily-tasks .task-category-select option {
-  background-color: #ffffff;
-  color: #333333;
-}
-
-/* category dropdown focus */
-.daily-tasks .task-category-select:focus {
-  outline: 2px solid #999999;
-  border-color: #555555;
-}
-
 /* buttons inside the task form */
 .daily-tasks .task-form button {
   background-color: #333333;
@@ -166,6 +129,106 @@
 .daily-tasks .task-form button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* holds the category selection pills */
+.task-category-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin: 2px 0;
+}
+
+/* individual category selection pill */
+.daily-tasks .task-form .task-category-options .task-category-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  padding: 5px 11px;
+  min-height: 26px;
+  max-width: 100%;
+
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #c2aebb !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px;
+
+  box-shadow: none !important;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* category pill icon */
+.task-category-pill-icon {
+  font-size: 11px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* changes the category pill when hovered */
+.daily-tasks .task-form .task-category-options .task-category-pill:hover {
+  background: rgba(167, 139, 250, 0.16) !important;
+  color: #f1eaf2 !important;
+  border-color: rgba(167, 139, 250, 0.25) !important;
+}
+
+/* highlights the selected category */
+.daily-tasks .task-form .task-category-options .task-category-pill.selected {
+  background: linear-gradient(
+    90deg,
+    #8055ed,
+    #a78bfa
+  ) !important;
+
+  color: #ffffff !important;
+  border-color: transparent !important;
+
+  box-shadow: 0 3px 10px rgba(128, 85, 237, 0.25) !important;
+}
+
+/* keeps the selected category highlighted when hovered */
+.daily-tasks .task-form .task-category-options .task-category-pill.selected:hover {
+  background: linear-gradient(
+    90deg,
+    #9067f4,
+    #b49bff
+  ) !important;
+
+  color: #ffffff !important;
+}
+
+/* keyboard focus for category selection */
+.daily-tasks .task-form .task-category-options .task-category-pill:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
+/* create category pill */
+.daily-tasks .task-form .task-category-options .create-category-pill {
+  border: 1px dashed rgba(167, 139, 250, 0.35) !important;
+  color: #c4a7f8 !important;
+}
+
+/* add task button */
+.daily-tasks .task-form .add-task-button {
+  width: 100%;
+  margin-top: 3px;
 }
 
 /* form for creating a custom category */
@@ -265,16 +328,19 @@
   text-decoration: line-through;
 }
 
-/* category label displayed underneath each task */
+/* category pill displayed underneath each task */
 .task-category {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   max-width: 100%;
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
+  box-sizing: border-box;
 }
 
 /* personal category */
@@ -336,9 +402,7 @@
   padding: 15px;
 }
 
-
 /* category statistics card */
-
 .task-category-stats {
   width: 100%;
   min-width: 0;
@@ -356,9 +420,7 @@
   box-sizing: border-box;
 }
 
-
 /* category statistics heading */
-
 .task-category-stats h3 {
   margin: 0 0 22px;
   color: #a99baa;
@@ -367,18 +429,14 @@
   letter-spacing: 1.2px;
 }
 
-
 /* holds all category statistics */
-
 .category-stats-list {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-
 /* individual category statistics */
-
 .category-stat-item {
   display: flex;
   flex-direction: column;
@@ -386,9 +444,7 @@
   min-width: 0;
 }
 
-
 /* holds the category name and count */
-
 .category-stat-header {
   display: flex;
   align-items: center;
@@ -396,9 +452,7 @@
   gap: 12px;
 }
 
-
 /* category name */
-
 .category-stat-name {
   display: flex;
   align-items: center;
@@ -411,17 +465,13 @@
   overflow-wrap: anywhere;
 }
 
-
 /* category emoji */
-
 .category-stat-icon {
   font-size: 13px;
   flex-shrink: 0;
 }
 
-
 /* completed and total task count */
-
 .category-stat-count {
   color: #a78bfa;
   font-size: 13px;
@@ -429,9 +479,7 @@
   flex-shrink: 0;
 }
 
-
 /* background of the progress bar */
-
 .category-progress-track {
   width: 100%;
   height: 6px;
@@ -440,9 +488,7 @@
   overflow: hidden;
 }
 
-
 /* filled portion of the progress bar */
-
 .category-progress-fill {
   height: 100%;
   border-radius: 20px;
@@ -456,9 +502,7 @@
   transition: width 0.35s ease;
 }
 
-
 /* message when no categories have tasks */
-
 .category-stats-empty {
   margin: 0;
   color: #b8adb9;
@@ -466,9 +510,7 @@
   line-height: 1.7;
 }
 
-
 /* adjusts the layout for tablets */
-
 @media (max-width: 850px) {
   .daily-tasks-layout.with-category-stats {
     grid-template-columns: 1fr;
@@ -476,9 +518,7 @@
   }
 }
 
-
 /* adjusts the layout for smaller screens */
-
 @media (max-width: 600px) {
   .daily-tasks {
     padding: 18px;
@@ -493,9 +533,13 @@
     padding: 12px;
   }
 
-  .daily-tasks .task-category-select {
-    font-size: 13px;
-    padding: 12px 10px;
+  .task-category-options {
+    gap: 6px;
+  }
+
+  .daily-tasks .task-form .task-category-options .task-category-pill {
+    font-size: 11px;
+    padding: 5px 9px;
   }
 
   .new-category-form {
@@ -507,11 +551,10 @@
   }
 }
 
-
 /* reduces animations when requested by the user */
-
 @media (prefers-reduced-motion: reduce) {
-  .category-progress-fill {
+  .category-progress-fill,
+  .daily-tasks .task-form .task-category-options .task-category-pill {
     transition: none;
   }
 }
