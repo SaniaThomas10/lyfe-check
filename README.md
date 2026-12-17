@@ -236,3 +236,378 @@ Front-End Web Design and Development
 ## Project Status
 
 The core front-end features have been implemented. Final user testing, documentation, and deployment verification are part of the final submission process.
+
+# LYFE CHECK
+
+A full-stack wellness and productivity web application.
+
+Computer Science Thesis | New College of Florida
+
+Developed by Sania Thomas
+
+---
+
+## About the Project
+
+LYFE CHECK is a wellness and productivity web application
+designed to help users manage their daily responsibilities,
+track their moods, reflect through journaling, organize
+their schedules, and monitor their personal progress.
+
+The application was originally developed as part of a
+Computer Science thesis and was also used as a Front-End
+Web Design and Development final project.
+
+LYFE CHECK is now being expanded into a full-stack
+application with cloud database integration, secure user
+authentication, advanced analytics, and future artificial
+intelligence functionality.
+
+## Problem Statement
+
+Students and individuals often struggle to balance daily
+responsibilities, personal wellness, and productivity.
+
+Managing tasks, tracking emotions, maintaining healthy
+habits, and organizing schedules across multiple
+applications can make it difficult to stay consistent
+and recognize personal progress.
+
+LYFE CHECK addresses this problem by combining wellness
+and productivity tools into one centralized application.
+
+## Target Users
+
+LYFE CHECK is designed for college students and individuals
+who want to improve their organization, productivity,
+emotional awareness, and daily routines.
+
+## Application Features
+
+### Home Dashboard
+
+- Daily task management
+- Mini calendar
+- Quick journal
+- Daily mood tracking
+- Centralized wellness and productivity tools
+
+### To-Do List
+
+- Create daily tasks
+- Complete and delete tasks
+- Assign tasks to categories
+- Create custom task categories
+- Track task completion
+- View category-based progress statistics
+
+### Calendar
+
+- Monthly calendar view
+- Weekly calendar view
+- Create calendar events
+- Edit calendar events
+- Delete calendar events
+- Assign dates and times to events
+
+### Journal
+
+- Create personal journal entries
+- Associate moods with journal entries
+- View journal history
+- Search previous journal entries
+- Filter entries by date
+- Filter entries by mood
+- Mark entries as favorites
+- Delete journal entries
+
+### Mood Tracking
+
+- Record daily moods
+- Update daily mood selections
+- Track mood history
+- Monitor emotional patterns
+
+### Profile and Analytics
+
+- Task completion statistics
+- Mood history and trends
+- Journal activity
+- Calendar activity
+- Personal progress summaries
+
+### Authentication
+
+- Supabase authentication integration
+- User registration and login interface
+- Protected application routes
+- Session management
+- Password recovery interface
+
+Authentication functionality is undergoing
+end-to-end testing.
+
+## Technology Stack
+
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- HTML / JSX
+- CSS
+- React Router
+
+### Backend
+
+- Node.js
+- TypeScript
+- Express
+- CORS
+- dotenv
+
+The custom backend is currently under development.
+
+### Database and Authentication
+
+- Supabase
+- PostgreSQL
+- Supabase Authentication
+- Row Level Security
+- SQL migrations
+- Database indexing
+
+### Development Tools
+
+- Visual Studio Code
+- Git
+- GitHub
+- npm
+- Figma
+
+### Deployment
+
+- Vercel
+- Supabase Cloud
+
+## Application Architecture
+
+LYFE CHECK is being developed using a full-stack
+architecture that separates the frontend, backend,
+authentication service, and database.
+
+The React frontend provides the user interface.
+
+The Node.js and Express backend will handle custom
+application logic, API requests, analytics, and future
+AI integrations.
+
+Supabase provides authentication and a PostgreSQL
+database for persistent user data.
+
+## Database Architecture
+
+The current Supabase database contains the following
+application tables:
+
+- daily_tasks
+- mood_entries
+- journal_entries
+
+Each table contains a user_id foreign key associated
+with Supabase Authentication.
+
+Row Level Security policies are enabled to restrict
+users to their own application records.
+
+Database indexes support efficient user-specific
+data retrieval.
+
+## Database Security
+
+LYFE CHECK prioritizes the privacy and security of
+personal wellness information.
+
+Current database security measures include:
+
+- Authenticated user access
+- Row Level Security
+- User-specific record ownership
+- Restricted privileged function permissions
+- Optimized authentication policies
+- Database foreign key relationships
+
+Application-level security testing and additional
+authentication improvements are ongoing.
+
+## Data Persistence
+
+The original frontend implementation uses browser
+Local Storage for tasks, moods, calendar events,
+journal entries, and application statistics.
+
+The thesis implementation is transitioning these
+features to Supabase PostgreSQL for persistent,
+authenticated, user-specific cloud storage.
+
+This migration will support cross-device access
+and improved data isolation.
+
+## User Interface and Design
+
+LYFE CHECK uses a dark-themed interface with purple
+and pink accents to maintain a consistent visual
+identity throughout the application.
+
+CSS Grid and Flexbox are used to organize components,
+maintain consistent spacing, and support responsive
+layouts.
+
+The application is designed to provide an accessible
+and visually engaging user experience.
+
+## Artificial Intelligence Integration
+
+Future development will introduce an AI-powered
+assistant directly into LYFE CHECK.
+
+Potential AI functionality includes:
+
+- Personalized journal prompts
+- Daily wellness check-ins
+- Goal-setting assistance
+- Habit tracking insights
+- Productivity recommendations
+- Mood pattern analysis
+- Weekly progress summaries
+- Personalized reflection questions
+
+The static journal prompt dataset used in the original
+course-project version has been removed.
+
+Future journal inspiration functionality will be
+developed through AI integration rather than a
+predefined dataset.
+
+AI functionality is not currently implemented.
+
+## Development Roadmap
+
+### Phase 0: Project Recovery
+
+- [x] Recover existing project files
+- [x] Connect GitHub repository
+- [x] Configure Node.js development environment
+- [x] Launch React frontend
+- [x] Connect Supabase project
+
+### Phase 1: Database Security and Optimization
+
+- [x] Inspect database architecture
+- [x] Review Row Level Security policies
+- [x] Restrict privileged function permissions
+- [x] Optimize existing security policies
+- [x] Create database indexes
+- [x] Verify approved database changes
+- [ ] Review leaked password protection
+- [ ] Complete database baseline documentation
+
+### Phase 2: Application Integration
+
+- [x] Inspect existing frontend source code
+- [x] Inspect existing backend source code
+- [x] Compare frontend and database structures
+- [ ] Remove static journal prompt dataset
+- [ ] Configure Express API server
+- [ ] Connect backend to Supabase
+- [ ] Verify user authentication
+- [ ] Integrate mood tracking
+- [ ] Integrate daily tasks
+- [ ] Integrate journaling
+- [ ] Integrate profile analytics
+- [ ] Test persistent data storage
+- [ ] Test user data isolation
+
+### Phase 3: Database Expansion
+
+- [ ] Habit tracking
+- [ ] Calendar event persistence
+- [ ] Custom task categories
+- [ ] User profile customization
+- [ ] User preferences
+
+### Phase 4: Advanced Functionality
+
+- [ ] Advanced wellness analytics
+- [ ] Habit and mood correlations
+- [ ] AI chatbot integration
+- [ ] Personalized wellness insights
+- [ ] Reminders and notifications
+
+### Phase 5: Evaluation and Documentation
+
+- [ ] Functional testing
+- [ ] Security testing
+- [ ] Usability testing
+- [ ] Performance evaluation
+- [ ] Technical documentation
+- [ ] Thesis writing
+- [ ] Final presentation
+
+## Running the Frontend
+
+Clone the repository:
+
+    git clone https://github.com/SaniaThomas10/lyfe-check.git
+
+Navigate to the project:
+
+    cd lyfe-check
+
+Install dependencies:
+
+    npm ci
+
+Create a .env.local file in the root directory
+with the following variables:
+
+    VITE_SUPABASE_URL=your_supabase_project_url
+    VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
+
+Start the development server:
+
+    npm run dev
+
+Open the localhost URL displayed in the terminal.
+
+## Production Build
+
+Create a production build:
+
+    npm run build
+
+Preview the production build:
+
+    npm run preview
+
+## Repository
+
+https://github.com/SaniaThomas10/lyfe-check
+
+## Developer
+
+Sania Thomas
+
+New College of Florida
+
+Computer Science
+
+## Project Status
+
+LYFE CHECK is currently under active development
+as a Computer Science thesis project.
+
+The core frontend has been implemented, and the
+application is undergoing full-stack integration,
+database expansion, security improvements, and
+future artificial intelligence development.

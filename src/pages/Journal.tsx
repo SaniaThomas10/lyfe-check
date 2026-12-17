@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
 import QuickJournal from "../components/QuickJournal";
-import JournalPrompt from "../components/JournalPrompt";
 import {
   JOURNAL_MOODS,
   JOURNAL_STORAGE_KEY,
@@ -181,9 +180,6 @@ function Journal() {
 
         {/* journal writing section */}
         <section className="journal-write-section">
-
-          {/* displays a random prompt for journal inspiration */}
-          <JournalPrompt />
 
           {/* enables optional moods on the journal page */}
           <QuickJournal
