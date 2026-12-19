@@ -19,14 +19,17 @@ export type JournalMood =
 // defines the information stored in a journal entry
 export type JournalEntry = {
   id: string;
+  user_id?: string;
   title: string;
   content: string;
   date: string;
   favorite: boolean;
-  mood?: JournalMood;
+  mood?: JournalMood | null;
+  created_at?: string;
+  updated_at?: string;
 };
 
-// key used to save journal entries
+// old key used to save journal entries in local storage
 export const JOURNAL_STORAGE_KEY = "lyfe-check-journal";
 
 // gets the emoji associated with a journal mood

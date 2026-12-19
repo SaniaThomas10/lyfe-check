@@ -1,9 +1,17 @@
-
 import { useEffect, useMemo, useState } from "react";
+import { useAuthUser } from "../lib/authUser";
+import { supabase } from "../lib/supabase";
+import { apiRequest } from "../lib/api";
 import {
   getJournalMoodEmoji,
   type JournalEntry,
 } from "../lib/journalMoods";
+import {
+  useCalendarEvents,
+  formatDate,
+  parseDate,
+  displayTime,
+} from "../lib/calendarEvents";
 import "./Profile.css";
 
 // defines the information stored for each task
@@ -11,35 +19,28 @@ type Task = {
   id: string;
   text: string;
   completed: boolean;
+  category?: string;
 };
 
-// defines the information stored for each calendar event
-type CalendarEvent = {
+// defines the available daily moods
+type MoodName =
+  | "Amazing"
+  | "Good"
+  | "Okay"
+  | "Low"
+  | "Stressed";
+
+// defines the information stored for each mood
+type MoodEntry = {
   id: string;
-  date: string;
-  title: string;
-  time?: string;
+  user_id: string;
+  mood: MoodName;
+  entry_date: string;
+  created_at: string;
 };
-
-// the different moods a user can select
-type MoodName = "Amazing" | "Good" | "Okay" | "Low" | "Stressed";
 
 // stores the mood selected for each date
 type MoodHistory = Record<string, MoodName>;
-
-// personal information displayed on the profile
-const USER = {
-  name: "Sania Thomas",
-  email: "s.thomas26@ncf.edu",
-};
-
-// keys used to get the saved data from local storage
-const STORAGE_KEYS = {
-  tasks: "lyfe-check-tasks",
-  moods: "lyfe-check-moods",
-  journal: "lyfe-check-journal",
-  events: "lyfe-check-events",
-};
 
 // each mood with its own emoji and color
 const MOODS: {
@@ -54,156 +55,310 @@ const MOODS: {
   { name: "Stressed", emoji: "😣", color: "#ed65a4" },
 ];
 
-// gets the saved data from local storage
-// uses the fallback value if there is no saved data
-function readStorage<T>(key: string, fallback: T): T {
-  try {
-    const saved = localStorage.getItem(key);
-    return saved ? (JSON.parse(saved) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-// gets today's date in year-month-day format
+// gets todays date using local time
 function getTodayKey() {
-  const today = new Date();
-
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  return formatDate(new Date());
 }
 
-// finds the emoji and color for the selected mood
+// finds the emoji and color for a mood
 function getMood(name: string) {
-  return MOODS.find((mood) => mood.name === name);
+  return MOODS.find(mood => mood.name === name);
+}
+
+// gets data from the backend for the profile
+function useProfileData<T>(
+  endpoint: string,
+  emptyValue: T
+) {
+
+  const [data, setData] = useState<T>(emptyValue);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+
+    let cancelled = false;
+    let requestId = 0;
+
+    // gets the users saved data
+    async function loadData() {
+
+      const currentRequest = ++requestId;
+
+      setLoading(true);
+      setError("");
+
+      try {
+
+        const result = await apiRequest<T>(endpoint);
+
+        // prevents older requests from replacing newer data
+        if (
+          !cancelled &&
+          currentRequest === requestId
+        ) {
+          setData(result);
+        }
+
+      } catch (error) {
+
+        if (
+          !cancelled &&
+          currentRequest === requestId
+        ) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load profile data."
+          );
+        }
+
+      } finally {
+
+        if (
+          !cancelled &&
+          currentRequest === requestId
+        ) {
+          setLoading(false);
+        }
+      }
+    }
+
+    // loads the data when the profile opens
+    loadData();
+
+    // refreshes the data when returning to the browser
+    window.addEventListener("focus", loadData);
+
+    return () => {
+
+      cancelled = true;
+
+      window.removeEventListener(
+        "focus",
+        loadData
+      );
+    };
+
+  }, [endpoint]);
+
+  return {
+    data,
+    loading,
+    error,
+  };
 }
 
 function Profile() {
 
-  // gets the tasks saved in local storage
-  const [tasks, setTasks] = useState<Task[]>(() =>
-    readStorage(STORAGE_KEYS.tasks, [])
-  );
+  // gets the signed in users information
+  const {
+    name,
+    email,
+    initials,
+    memberSince,
+  } = useAuthUser();
 
-  // gets the user's saved moods
-  const [moods, setMoods] = useState<MoodHistory>(() =>
-    readStorage(STORAGE_KEYS.moods, {})
-  );
+  // stores the sign out status
+  const [signingOut, setSigningOut] =
+    useState(false);
 
-  // gets the user's saved journal entries
-  const [journals, setJournals] = useState<JournalEntry[]>(() =>
-    readStorage(STORAGE_KEYS.journal, [])
-  );
+  // stores any errors when signing out
+  const [signOutError, setSignOutError] =
+    useState("");
 
-  // gets the user's saved calendar events
-  const [events, setEvents] = useState<CalendarEvent[]>(() =>
-    readStorage(STORAGE_KEYS.events, [])
-  );
+  // signs the user out of this session
+  async function signOut() {
 
-  // keeps track of whether older journal entries are showing
+    if (signingOut) return;
+
+    setSigningOut(true);
+    setSignOutError("");
+
+    try {
+
+      const { error } =
+        await supabase.auth.signOut({
+          scope: "local",
+        });
+
+      if (error) {
+        throw error;
+      }
+
+    } catch (error) {
+
+      setSignOutError(
+        error instanceof Error
+          ? error.message
+          : "Unable to sign out."
+      );
+
+    } finally {
+
+      setSigningOut(false);
+    }
+  }
+
+  // gets the users tasks from supabase
+  const {
+    data: tasks,
+    loading: tasksLoading,
+    error: tasksError,
+  } = useProfileData<Task[]>("/tasks", []);
+
+  // gets the users moods from supabase
+  const {
+    data: savedMoods,
+    loading: moodsLoading,
+    error: moodsError,
+  } = useProfileData<MoodEntry[]>("/moods", []);
+
+  // gets the users journal entries from supabase
+  const {
+    data: journals,
+    loading: journalsLoading,
+    error: journalsError,
+  } = useProfileData<JournalEntry[]>("/journals", []);
+
+  // gets the users calendar events from supabase
+  const {
+    events,
+    loading: eventsLoading,
+    error: eventsError,
+  } = useCalendarEvents();
+
+  // stores the current local date
+  const [todayKey, setTodayKey] =
+    useState(getTodayKey);
+
+  // controls whether older journal entries are displayed
   const [showOlderJournals, setShowOlderJournals] =
     useState(false);
 
-  // updates the profile when saved data changes
+  // keeps the current date updated
   useEffect(() => {
-    function refreshData() {
-      setTasks(readStorage(STORAGE_KEYS.tasks, []));
-      setMoods(readStorage(STORAGE_KEYS.moods, {}));
-      setJournals(readStorage(STORAGE_KEYS.journal, []));
-      setEvents(readStorage(STORAGE_KEYS.events, []));
+
+    function refreshDate() {
+      setTodayKey(getTodayKey());
     }
 
-    // refreshes the data when returning to the page
-    window.addEventListener("storage", refreshData);
-    window.addEventListener("focus", refreshData);
+    window.addEventListener(
+      "focus",
+      refreshDate
+    );
 
-    // removes the event listeners when leaving the page
+    const dateInterval = window.setInterval(
+      refreshDate,
+      30000
+    );
+
     return () => {
-      window.removeEventListener("storage", refreshData);
-      window.removeEventListener("focus", refreshData);
+
+      window.removeEventListener(
+        "focus",
+        refreshDate
+      );
+
+      window.clearInterval(dateInterval);
     };
+
   }, []);
 
-  // gets the saved mood entries and sorts them by date
+  // creates an object containing the mood for each date
+  const moods = useMemo(() => {
+
+    const moodHistory: MoodHistory = {};
+
+    savedMoods.forEach(entry => {
+
+      if (
+        /^\d{4}-\d{2}-\d{2}$/.test(entry.entry_date) &&
+        MOODS.some(mood => mood.name === entry.mood)
+      ) {
+        moodHistory[entry.entry_date] = entry.mood;
+      }
+
+    });
+
+    return moodHistory;
+
+  }, [savedMoods]);
+
+  // sorts the mood entries by date
   const moodEntries = useMemo(
     () =>
-      Object.entries(moods)
-        .filter(([date, mood]) => {
-          return (
-            /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-            MOODS.some((item) => item.name === mood)
-          );
-        })
-        .sort(([a], [b]) => a.localeCompare(b)),
+      Object.entries(moods).sort(
+        ([a], [b]) => a.localeCompare(b)
+      ),
     [moods]
   );
 
-  // counts how many tasks have been completed
+  // counts the number of completed tasks
   const completedTasks = tasks.filter(
-    (task) => task.completed
+    task => task.completed
   ).length;
 
   // calculates the percentage of completed tasks
   const completionPercentage =
     tasks.length > 0
-      ? Math.round((completedTasks / tasks.length) * 100)
+      ? Math.round(
+          (completedTasks / tasks.length) * 100
+        )
       : 0;
 
   // counts how many times each mood was selected
-  const moodCounts = MOODS.map((mood) => ({
+  const moodCounts = MOODS.map(mood => ({
     ...mood,
     count: moodEntries.filter(
       ([, savedMood]) => savedMood === mood.name
     ).length,
   }));
 
-  // finds the mood that was selected the most
+  // finds the mood selected the most
   const topMood = [...moodCounts].sort(
     (a, b) => b.count - a.count
   )[0];
 
-  // counts how many journal entries are favorited
+  // counts the number of favorite journal entries
   const favoriteJournals = journals.filter(
-    (entry) => entry.favorite
+    entry => entry.favorite
   ).length;
 
   // gets the mood selected for today
-  const todayMood = moods[getTodayKey()];
+  const todayMood = moods[todayKey];
 
-  // gets the next 4 upcoming events
-  // sorts the events by date and time
+  // gets the next four calendar events from today onward
   const upcomingEvents = events
-    .filter((event) => event.date >= getTodayKey())
-    .sort((a, b) => {
-      const dateCompare = a.date.localeCompare(b.date);
-
-      if (dateCompare !== 0) return dateCompare;
-
-      return (a.time || "").localeCompare(b.time || "");
-    })
+    .filter(event => event.date >= todayKey)
+    .sort((a, b) =>
+      `${a.date} ${a.time || ""}`.localeCompare(
+        `${b.date} ${b.time || ""}`
+      )
+    )
     .slice(0, 4);
 
-  // sorts the journal entries from newest to oldest
+  // sorts journal entries from newest to oldest
   const sortedJournals = [...journals].sort(
     (a, b) =>
       new Date(b.date).getTime() -
       new Date(a.date).getTime()
   );
 
-  // gets the beginning of today's date
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
+  // gets the beginning of todays local date
+  const todayStart = parseDate(todayKey);
 
-  // gets the beginning of tomorrow's date
+  // gets the beginning of tomorrows local date
   const tomorrowStart = new Date(todayStart);
-  tomorrowStart.setDate(tomorrowStart.getDate() + 1);
 
-  // gets all journal entries written today
+  tomorrowStart.setDate(
+    tomorrowStart.getDate() + 1
+  );
+
+  // gets the journal entries written today
   const todayJournals = sortedJournals.filter(
-    (entry) => {
+    entry => {
+
       const entryDate = new Date(entry.date);
 
       return (
@@ -213,41 +368,79 @@ function Profile() {
     }
   );
 
-  // gets the 3 most recent entries from previous days
+  // gets the three most recent older journal entries
   const olderJournals = sortedJournals
     .filter(
-      (entry) => new Date(entry.date) < todayStart
+      entry => new Date(entry.date) < todayStart
     )
     .slice(0, 3);
 
-  // gets the user's initials for the profile picture
-  const initials = USER.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  // formats a saved mood date
+  function formatMoodDate(date: string) {
 
-  // formats the date to make it easier to read
-  function formatDate(date: string) {
-    const parsed = new Date(`${date}T00:00:00`);
-
-    return parsed.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    return parseDate(date).toLocaleDateString(
+      "en-US",
+      {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }
+    );
   }
 
-  // converts the event time into a 12 hour format
-  function formatEventTime(time?: string) {
-    if (!time) return "All day";
+  // displays an individual journal entry
+  function renderJournalEntry(entry: JournalEntry) {
 
-    const [hours, minutes] = time.split(":").map(Number);
-    const hour = hours % 12 || 12;
+    return (
+      <article
+        className="profile-journal-entry"
+        key={entry.id}
+      >
 
-    return `${hour}:${String(minutes).padStart(2, "0")} ${
-      hours >= 12 ? "PM" : "AM"
-    }`;
+        <div className="profile-journal-entry-top">
+
+          <h4>{entry.title}</h4>
+
+          {entry.favorite && (
+            <span className="profile-favorite">
+              ★
+            </span>
+          )}
+
+        </div>
+
+        {/* displays the mood associated with the entry */}
+        {entry.mood && (
+
+          <div className="profile-journal-mood">
+
+            <span aria-hidden="true">
+              {getJournalMoodEmoji(entry.mood)}
+            </span>
+
+            <span>{entry.mood}</span>
+
+          </div>
+
+        )}
+
+        <p>{entry.content}</p>
+
+        <time dateTime={entry.date}>
+
+          {new Date(entry.date).toLocaleDateString(
+            "en-US",
+            {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            }
+          )}
+
+        </time>
+
+      </article>
+    );
   }
 
   return (
@@ -255,13 +448,20 @@ function Profile() {
 
       {/* profile page heading */}
       <header className="profile-heading">
+
         <div>
-          <p className="profile-eyebrow">YOUR PERSONAL SPACE</p>
+
+          <p className="profile-eyebrow">
+            YOUR PERSONAL SPACE
+          </p>
+
           <h1>My Profile</h1>
+
           <p className="profile-subtitle">
             Get to know your progress, reflect on your journey,
             and celebrate the little things.
           </p>
+
         </div>
 
         <div className="profile-heading-decoration">
@@ -269,212 +469,401 @@ function Profile() {
           <span></span>
           <span></span>
         </div>
+
       </header>
 
-      {/* main layout for the profile page */}
+      {/* main profile layout */}
       <div className="profile-layout">
 
-        {/* left side of the profile page */}
+        {/* left side of the profile */}
         <aside className="profile-sidebar">
 
-          {/* user's personal information */}
+          {/* users personal information */}
           <section className="profile-user-card">
 
-            {/* profile picture using the user's initials */}
             <div className="profile-avatar">
               {initials}
             </div>
 
-            {/* displays the user's name */}
-            <h2>{USER.name}</h2>
+            <h2>{name}</h2>
 
-            {/* displays the user's email */}
             <p className="profile-email">
-              {USER.email}
+              {email}
             </p>
 
             <div className="profile-member-label">
               LYFE CHECK MEMBER
             </div>
 
+            {/* displays when the user created their account */}
+            {memberSince && (
+
+              <p className="profile-member-since">
+                Member since {memberSince}
+              </p>
+
+            )}
+
             <div className="profile-user-divider" />
 
-            {/* displays the total tasks, entries and check-ins */}
+            {/* displays the users personal stats */}
             <div className="profile-user-stats">
 
               <div>
-                <strong>{tasks.length}</strong>
+
+                <strong>
+                  {tasksLoading || tasksError
+                    ? "—"
+                    : tasks.length}
+                </strong>
+
                 <span>Tasks</span>
+
               </div>
 
               <div>
-                <strong>{journals.length}</strong>
+
+                <strong>
+                  {journalsLoading || journalsError
+                    ? "—"
+                    : journals.length}
+                </strong>
+
                 <span>Entries</span>
+
               </div>
 
               <div>
-                <strong>{moodEntries.length}</strong>
+
+                <strong>
+                  {moodsLoading || moodsError
+                    ? "—"
+                    : moodEntries.length}
+                </strong>
+
                 <span>Check-ins</span>
+
               </div>
 
             </div>
+
+            {/* signs the user out of their account */}
+            <button
+              type="button"
+              className="profile-sign-out"
+              onClick={signOut}
+              disabled={signingOut}
+            >
+
+              {signingOut
+                ? "Signing out..."
+                : "Sign Out"}
+
+            </button>
+
+            {/* displays an error if signing out fails */}
+            {signOutError && (
+
+              <p
+                className="profile-sign-out-error"
+                role="alert"
+              >
+                {signOutError}
+              </p>
+
+            )}
+
           </section>
 
-          {/* today's mood card */}
+          {/* todays mood card */}
           <section className="profile-side-card">
 
             <div className="profile-section-heading">
+
               <div>
-                <span className="profile-section-icon"></span>
+
+                <span className="profile-section-icon">
+                  😄
+                </span>
+
                 <h3>Today's Mood</h3>
+
               </div>
+
             </div>
 
-            {/* displays today's mood if one was selected */}
-            {todayMood ? (
+            {moodsLoading ? (
+
+              <div className="profile-empty-small">
+                <p>Loading your mood...</p>
+              </div>
+
+            ) : moodsError ? (
+
+              <div
+                className="profile-empty-small"
+                role="alert"
+              >
+                <p>{moodsError}</p>
+              </div>
+
+            ) : todayMood ? (
+
               <div className="profile-today-mood">
+
                 <span className="profile-today-emoji">
                   {getMood(todayMood)?.emoji}
                 </span>
 
                 <div>
+
                   <strong>{todayMood}</strong>
-                  <span>Your mood check-in is saved!</span>
+
+                  <span>Your mood for today</span>
+
                 </div>
+
               </div>
+
             ) : (
-              // displays a message if no mood was selected today
+
               <div className="profile-empty-small">
-                <span>🌸</span>
+
+                <span>🌷</span>
+
                 <p>
-                  No mood check-in saved for today yet.
+                  You haven't checked in with your mood today.
                 </p>
+
               </div>
+
             )}
 
           </section>
 
-          {/* upcoming events from the calendar */}
+          {/* upcoming calendar events */}
           <section className="profile-side-card">
 
             <div className="profile-section-heading">
+
               <div>
-                <span className="profile-section-icon">▦</span>
+
+                <span className="profile-section-icon">
+                  ♡
+                </span>
+
                 <h3>Upcoming Events</h3>
+
               </div>
 
-              {/* number of upcoming events being displayed */}
               <span className="profile-count">
-                {upcomingEvents.length}
+
+                {eventsLoading || eventsError
+                  ? "—"
+                  : upcomingEvents.length}
+
               </span>
+
             </div>
 
-            {/* checks if there are any upcoming events */}
-            {upcomingEvents.length === 0 ? (
+            {eventsLoading ? (
+
               <div className="profile-empty-small">
-                <span>📅</span>
-                <p>No upcoming events scheduled.</p>
+                <p>Loading your events...</p>
               </div>
+
+            ) : eventsError ? (
+
+              <div
+                className="profile-empty-small"
+                role="alert"
+              >
+                <p>{eventsError}</p>
+              </div>
+
+            ) : upcomingEvents.length === 0 ? (
+
+              <div className="profile-empty-small">
+
+                <span>📅</span>
+
+                <p>No upcoming events.</p>
+
+              </div>
+
             ) : (
+
               <div className="profile-event-list">
 
-                {/* goes through each upcoming event */}
-                {upcomingEvents.map((event) => (
-                  <div
-                    className="profile-event"
-                    key={event.id}
-                  >
+                {upcomingEvents.map(event => {
 
-                    {/* displays the month and day of the event */}
-                    <div className="profile-event-date">
-                      <span>
-                        {new Date(
-                          `${event.date}T00:00:00`
-                        ).toLocaleDateString("en-US", {
-                          month: "short",
-                        })}
-                      </span>
+                  const eventDate = parseDate(event.date);
 
-                      <strong>
-                        {new Date(
-                          `${event.date}T00:00:00`
-                        ).getDate()}
-                      </strong>
+                  return (
+                    <div
+                      className="profile-event"
+                      key={event.id}
+                    >
+
+                      <div className="profile-event-date">
+
+                        <span>
+
+                          {eventDate.toLocaleDateString(
+                            "en-US",
+                            { month: "short" }
+                          )}
+
+                        </span>
+
+                        <strong>
+                          {eventDate.getDate()}
+                        </strong>
+
+                      </div>
+
+                      <div className="profile-event-info">
+
+                        <strong>{event.title}</strong>
+
+                        <span>
+                          {event.time
+                            ? displayTime(event.time)
+                            : "All day"}
+                        </span>
+
+                      </div>
+
                     </div>
+                  );
+                })}
 
-                    {/* displays the event name and time */}
-                    <div className="profile-event-info">
-                      <strong>{event.title}</strong>
-                      <span>
-                        {formatEventTime(event.time)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
               </div>
+
             )}
 
           </section>
 
         </aside>
 
-        {/* right side of the profile page */}
+        {/* right side of the profile */}
         <main className="profile-main">
 
           {/* progress section heading */}
           <div className="profile-content-heading">
+
             <div>
+
               <h2>Your Progress</h2>
+
               <p>
-                A little overview of how things are going.
+                A little progress every day adds up.
               </p>
+
             </div>
 
-            {/* displays the current month and year */}
             <span className="profile-date-label">
-              {new Date().toLocaleDateString("en-US", {
-                month: "long",
-                year: "numeric",
-              })}
+
+              {parseDate(todayKey).toLocaleDateString(
+                "en-US",
+                {
+                  month: "long",
+                  year: "numeric",
+                }
+              )}
+
             </span>
+
           </div>
 
-          {/* cards that display the user's overall progress */}
+          {/* displays the users progress stats */}
           <section className="profile-stat-grid">
 
-            {/* total mood check-ins */}
+            {/* mood check in stats */}
             <div className="profile-stat-card">
+
               <div className="profile-stat-top">
+
                 <span>MOOD CHECK-INS</span>
-                <span className="profile-stat-icon pink">😄</span>
+
+                <span className="profile-stat-icon pink">
+                  ♡
+                </span>
+
               </div>
 
-              <strong>{moodEntries.length}</strong>
-              <p>Total mood entries</p>
+              <strong>
+
+                {moodsLoading || moodsError
+                  ? "—"
+                  : moodEntries.length}
+
+              </strong>
+
+              <p>Total mood check-ins</p>
+
             </div>
 
-            {/* percentage of completed tasks */}
+            {/* completed task stats */}
             <div className="profile-stat-card">
+
               <div className="profile-stat-top">
-                <span>TASK PROGRESS</span>
-                <span className="profile-stat-icon purple">✓</span>
+
+                <span>TASKS COMPLETED</span>
+
+                <span className="profile-stat-icon purple">
+                  ✓
+                </span>
+
               </div>
 
-              <strong>{completionPercentage}%</strong>
+              <strong>
+
+                {tasksLoading || tasksError
+                  ? "—"
+                  : completedTasks}
+
+              </strong>
+
               <p>
-                {completedTasks} of {tasks.length} completed
+
+                {tasksLoading || tasksError
+                  ? "Task progress unavailable"
+                  : `Out of ${tasks.length} total tasks`}
+
               </p>
+
             </div>
 
-            {/* total journal entries and favorites */}
+            {/* journal entry stats */}
             <div className="profile-stat-card">
+
               <div className="profile-stat-top">
+
                 <span>JOURNAL ENTRIES</span>
-                <span className="profile-stat-icon rose">✎</span>
+
+                <span className="profile-stat-icon rose">
+                  ✎
+                </span>
+
               </div>
 
-              <strong>{journals.length}</strong>
-              <p>{favoriteJournals} favorites saved</p>
+              <strong>
+
+                {journalsLoading || journalsError
+                  ? "—"
+                  : journals.length}
+
+              </strong>
+
+              <p>
+
+                {journalsLoading || journalsError
+                  ? "Journal progress unavailable"
+                  : `${favoriteJournals} favorite entries`}
+
+              </p>
+
             </div>
 
           </section>
@@ -486,63 +875,117 @@ function Profile() {
             <div className="profile-panel">
 
               <div className="profile-panel-heading">
+
                 <div>
+
                   <p className="profile-panel-eyebrow">
                     PRODUCTIVITY
                   </p>
+
                   <h3>Task Completion</h3>
+
                 </div>
 
-                <span className="profile-panel-symbol">✓</span>
+                <span className="profile-panel-symbol">
+                  ✓
+                </span>
+
               </div>
 
-              <div className="profile-progress-content">
+              {tasksLoading ? (
 
-                {/* circular chart that fills based on completed tasks */}
+                <div className="profile-chart-empty">
+                  <p>Loading task progress...</p>
+                </div>
+
+              ) : tasksError ? (
+
                 <div
-                  className="profile-progress-ring"
-                  style={{
-                    background: `conic-gradient(
-                      #ed65b3 ${completionPercentage * 3.6}deg,
-                      rgba(255,255,255,0.08) 0deg
-                    )`,
-                  }}
+                  className="profile-chart-empty"
+                  role="alert"
                 >
-                  {/* percentage displayed inside the circle */}
-                  <div className="profile-progress-inner">
-                    <strong>{completionPercentage}%</strong>
-                    <span>Complete</span>
-                  </div>
+                  <p>{tasksError}</p>
                 </div>
 
-                {/* displays the completed, remaining and total tasks */}
-                <div className="profile-progress-details">
-                  <div>
-                    <span className="profile-legend-dot completed" />
-                    <p>Completed</p>
-                    <strong>{completedTasks}</strong>
+              ) : (
+
+                <div className="profile-progress-content">
+
+                  {/* displays the task completion circle */}
+                  <div
+                    className="profile-progress-ring"
+                    style={{
+                      background: `conic-gradient(
+                        #ed65b3 ${completionPercentage}%,
+                        rgba(255,255,255,0.08) 0deg
+                      )`,
+                    }}
+                  >
+
+                    <div className="profile-progress-inner">
+
+                      <strong>
+                        {completionPercentage}%
+                      </strong>
+
+                      <span>Complete</span>
+
+                    </div>
+
                   </div>
 
-                  <div>
-                    <span className="profile-legend-dot remaining" />
-                    <p>Remaining</p>
-                    <strong>
-                      {tasks.length - completedTasks}
-                    </strong>
+                  {/* displays the task completion details */}
+                  <div className="profile-progress-details">
+
+                    <div>
+
+                      <span className="profile-legend-dot completed" />
+
+                      <p>Completed</p>
+
+                      <strong>{completedTasks}</strong>
+
+                    </div>
+
+                    <div>
+
+                      <span className="profile-legend-dot remaining" />
+
+                      <p>Remaining</p>
+
+                      <strong>
+                        {tasks.length - completedTasks}
+                      </strong>
+
+                    </div>
+
+                    <div>
+
+                      <span className="profile-legend-dot total" />
+
+                      <p>Total tasks</p>
+
+                      <strong>{tasks.length}</strong>
+
+                    </div>
+
                   </div>
 
-                  <div>
-                    <span className="profile-legend-dot total" />
-                    <p>Total tasks</p>
-                    <strong>{tasks.length}</strong>
-                  </div>
                 </div>
 
-              </div>
+              )}
 
-              <p className="profile-panel-note">
-                Your current task list progress.
-              </p>
+              {!tasksLoading && !tasksError && (
+
+                <p className="profile-panel-note">
+
+                  {tasks.length === 0
+                    ? "Add a task to start tracking your progress."
+                    : "Your current task list progress."}
+
+                </p>
+
+              )}
 
             </div>
 
@@ -550,32 +993,58 @@ function Profile() {
             <div className="profile-panel">
 
               <div className="profile-panel-heading">
+
                 <div>
+
                   <p className="profile-panel-eyebrow">
                     WELLNESS
                   </p>
+
                   <h3>Mood Breakdown</h3>
+
                 </div>
 
-                <span className="profile-panel-symbol">😄</span>
+                <span className="profile-panel-symbol">
+                  😄
+                </span>
+
               </div>
 
-              {/* checks if the user has any saved moods */}
-              {moodEntries.length === 0 ? (
+              {moodsLoading ? (
+
                 <div className="profile-chart-empty">
+                  <p>Loading mood breakdown...</p>
+                </div>
+
+              ) : moodsError ? (
+
+                <div
+                  className="profile-chart-empty"
+                  role="alert"
+                >
+                  <p>Unable to load mood breakdown.</p>
+                </div>
+
+              ) : moodEntries.length === 0 ? (
+
+                <div className="profile-chart-empty">
+
                   <span>🌷</span>
+
                   <p>
                     Start checking in with your mood to see
                     your personal breakdown.
                   </p>
+
                 </div>
+
               ) : (
+
                 <div className="profile-mood-breakdown">
 
-                  {/* creates a progress bar for each mood */}
-                  {moodCounts.map((mood) => {
+                  {/* displays a progress bar for each mood */}
+                  {moodCounts.map(mood => {
 
-                    // calculates the percentage for each mood
                     const percentage =
                       (mood.count / moodEntries.length) * 100;
 
@@ -584,6 +1053,7 @@ function Profile() {
                         className="profile-mood-row"
                         key={mood.name}
                       >
+
                         <span className="profile-mood-emoji">
                           {mood.emoji}
                         </span>
@@ -592,8 +1062,8 @@ function Profile() {
                           {mood.name}
                         </span>
 
-                        {/* fills the bar based on the mood percentage */}
                         <div className="profile-mood-track">
+
                           <div
                             className="profile-mood-fill"
                             style={{
@@ -601,63 +1071,99 @@ function Profile() {
                               background: mood.color,
                             }}
                           />
+
                         </div>
 
-                        {/* number of times the mood was selected */}
                         <strong>{mood.count}</strong>
+
                       </div>
                     );
                   })}
+
                 </div>
+
               )}
 
-              {/* displays the user's most common mood */}
-              {moodEntries.length > 0 && (
-                <p className="profile-panel-note">
-                  Most common mood:{" "}
-                  <strong>
-                    {topMood.emoji} {topMood.name}
-                  </strong>
-                </p>
-              )}
+              {/* displays the most common mood */}
+              {!moodsLoading &&
+                !moodsError &&
+                moodEntries.length > 0 && (
+
+                  <p className="profile-panel-note">
+
+                    Most common mood:{" "}
+
+                    <strong>
+                      {topMood.emoji} {topMood.name}
+                    </strong>
+
+                  </p>
+
+                )}
 
             </div>
 
           </section>
 
-          {/* recent mood history card */}
+          {/* recent mood history */}
           <section className="profile-panel profile-history-panel">
 
             <div className="profile-panel-heading">
+
               <div>
+
                 <p className="profile-panel-eyebrow">
                   SELF REFLECTION
                 </p>
+
                 <h3>Recent Mood History</h3>
+
               </div>
 
-              <span className="profile-panel-symbol">😄</span>
+              <span className="profile-panel-symbol">
+                😄
+              </span>
+
             </div>
 
-            {/* displays a message if there is no mood history */}
-            {moodEntries.length === 0 ? (
+            {moodsLoading ? (
+
               <div className="profile-chart-empty">
+                <p>Loading mood history...</p>
+              </div>
+
+            ) : moodsError ? (
+
+              <div
+                className="profile-chart-empty"
+                role="alert"
+              >
+                <p>Unable to load mood history.</p>
+              </div>
+
+            ) : moodEntries.length === 0 ? (
+
+              <div className="profile-chart-empty">
+
                 <span>✨</span>
+
                 <p>
                   Your mood history will appear here after
                   you save mood check-ins.
                 </p>
+
               </div>
+
             ) : (
+
               <div className="profile-mood-history">
 
-                {/* displays the 7 most recent mood entries */}
+                {/* displays the seven most recent mood entries */}
                 {moodEntries
                   .slice(-7)
                   .reverse()
                   .map(([date, mood]) => {
 
-                    // gets the information for the saved mood
                     const moodInfo = getMood(mood);
 
                     return (
@@ -666,203 +1172,161 @@ function Profile() {
                         key={date}
                       >
 
-                        {/* emoji for the selected mood */}
                         <span className="profile-history-emoji">
                           {moodInfo?.emoji}
                         </span>
 
-                        {/* displays the mood and the date it was saved */}
                         <div className="profile-history-info">
+
                           <strong>{mood}</strong>
-                          <span>{formatDate(date)}</span>
+
+                          <span>
+                            {formatMoodDate(date)}
+                          </span>
+
                         </div>
 
-                        {/* colored dot that matches the mood */}
                         <span
                           className="profile-history-dot"
                           style={{
                             background: moodInfo?.color,
                           }}
                         />
+
                       </div>
                     );
                   })}
+
               </div>
+
             )}
 
           </section>
 
-          {/* recent journal entries card */}
+          {/* recent journal entries */}
           <section className="profile-panel profile-journal-panel">
 
             <div className="profile-panel-heading">
+
               <div>
+
                 <p className="profile-panel-eyebrow">
                   YOUR THOUGHTS
                 </p>
+
                 <h3>Recent Journal Entries</h3>
+
               </div>
 
-              <span className="profile-panel-symbol">✎</span>
+              <span className="profile-panel-symbol">
+                ✎
+              </span>
+
             </div>
 
-            {/* displays a message if there are no entries for today */}
-            {todayJournals.length === 0 && (
+            {journalsLoading ? (
+
               <div className="profile-chart-empty">
-                <span>📖</span>
-                <p>No journal entries for today.</p>
+                <p>Loading journal entries...</p>
               </div>
-            )}
 
-            {/* displays all journal entries written today */}
-            {todayJournals.length > 0 && (
-              <div className="profile-journal-list">
+            ) : journalsError ? (
 
-                {/* goes through each of today's journal entries */}
-                {todayJournals.map((entry) => (
-                  <article
-                    className="profile-journal-entry"
-                    key={entry.id}
-                  >
-
-                    {/* journal title and favorite star */}
-                    <div className="profile-journal-entry-top">
-                      <h4>{entry.title}</h4>
-
-                      {/* only shows the star if the entry is favorited */}
-                      {entry.favorite && (
-                        <span className="profile-favorite">
-                          ★
-                        </span>
-                      )}
-                    </div>
-
-                    {/* displays the mood associated with this journal entry */}
-                    {entry.mood && (
-                      <div className="profile-journal-mood">
-                        <span aria-hidden="true">
-                          {getJournalMoodEmoji(entry.mood)}
-                        </span>
-
-                        <span>{entry.mood}</span>
-                      </div>
-                    )}
-
-                    {/* displays what the user wrote */}
-                    <p>{entry.content}</p>
-
-                    {/* displays the date the entry was written */}
-                    <time>
-                      {new Date(entry.date).toLocaleDateString(
-                        "en-US",
-                        {
-                          month: "long",
-                          day: "numeric",
-                          year: "numeric",
-                        }
-                      )}
-                    </time>
-
-                  </article>
-                ))}
-
-              </div>
-            )}
-
-            {/* only shows the see more button if older entries exist */}
-            {olderJournals.length > 0 && (
-              <button
-                type="button"
-                className="profile-journal-toggle"
-                aria-expanded={showOlderJournals}
-                onClick={() =>
-                  setShowOlderJournals(
-                    (previous) => !previous
-                  )
-                }
+              <div
+                className="profile-chart-empty"
+                role="alert"
               >
+                <p>{journalsError}</p>
+              </div>
 
-                {/* changes the text when the button is clicked */}
-                {showOlderJournals
-                  ? "See Less"
-                  : "See More"}
+            ) : (
 
-                {/* changes the direction of the dropdown arrow */}
-                <span
-                  className={`profile-toggle-arrow ${
-                    showOlderJournals ? "expanded" : ""
-                  }`}
-                  aria-hidden="true"
-                />
+              <>
 
-              </button>
-            )}
+                {/* checks if there are entries for today */}
+                {todayJournals.length === 0 && (
 
-            {/* displays the 3 most recent older entries under the button */}
-            {showOlderJournals && olderJournals.length > 0 && (
-              <div className="profile-journal-list profile-older-journals">
+                  <div className="profile-chart-empty">
 
-                {/* goes through the older journal entries */}
-                {olderJournals.map((entry) => (
-                  <article
-                    className="profile-journal-entry"
-                    key={entry.id}
+                    <span>📖</span>
+
+                    <p>No journal entries for today.</p>
+
+                  </div>
+
+                )}
+
+                {/* displays todays journal entries */}
+                {todayJournals.length > 0 && (
+
+                  <div className="profile-journal-list">
+
+                    {todayJournals.map(renderJournalEntry)}
+
+                  </div>
+
+                )}
+
+                {/* allows the user to view older entries */}
+                {olderJournals.length > 0 && (
+
+                  <button
+                    type="button"
+                    className="profile-journal-toggle"
+                    aria-expanded={showOlderJournals}
+                    onClick={() =>
+                      setShowOlderJournals(
+                        previous => !previous
+                      )
+                    }
                   >
 
-                    {/* journal title and favorite star */}
-                    <div className="profile-journal-entry-top">
-                      <h4>{entry.title}</h4>
+                    {showOlderJournals
+                      ? "See Less"
+                      : "See More"}
 
-                      {/* only shows the star if the entry is favorited */}
-                      {entry.favorite && (
-                        <span className="profile-favorite">
-                          ★
-                        </span>
-                      )}
+                    <span
+                      className={`profile-toggle-arrow ${
+                        showOlderJournals ? "expanded" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+
+                  </button>
+
+                )}
+
+                {/* displays the three most recent older entries */}
+                {showOlderJournals &&
+                  olderJournals.length > 0 && (
+
+                    <div className="profile-journal-list profile-older-journals">
+
+                      {olderJournals.map(renderJournalEntry)}
+
                     </div>
 
-                    {/* displays the mood associated with this journal entry */}
-                    {entry.mood && (
-                      <div className="profile-journal-mood">
-                        <span aria-hidden="true">
-                          {getJournalMoodEmoji(entry.mood)}
-                        </span>
+                  )}
 
-                        <span>{entry.mood}</span>
-                      </div>
-                    )}
+              </>
 
-                    {/* displays what the user wrote */}
-                    <p>{entry.content}</p>
-
-                    {/* displays the date the entry was written */}
-                    <time>
-                      {new Date(entry.date).toLocaleDateString(
-                        "en-US",
-                        {
-                          month: "long",
-                          day: "numeric",
-                          year: "numeric",
-                        }
-                      )}
-                    </time>
-
-                  </article>
-                ))}
-
-              </div>
             )}
 
           </section>
 
         </main>
+
       </div>
 
-      {/* footer at the bottom of the profile page */}
+      {/* footer at the bottom of the profile */}
       <footer className="profile-footer">
+
         <span></span>
+
         LYFE CHECK — Small steps. Real progress. Better days.
+
         <span></span>
+
       </footer>
 
     </div>

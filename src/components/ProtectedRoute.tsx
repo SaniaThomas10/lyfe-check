@@ -1,57 +1,81 @@
 
 import { useEffect, useState } from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  useLocation,
+} from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
+import { AuthUserContext } from "../lib/authUser";
 import { supabase } from "../lib/supabase";
 
-// Protect pages that require authentication.
+// protects pages that require authentication
 function ProtectedRoute() {
+
   const location = useLocation();
 
-  // Store the current Supabase session.
-  const [session, setSession] = useState<Session | null>(null);
+  // stores the current supabase session
+  const [session, setSession] =
+    useState<Session | null>(null);
 
-  // Wait until authentication has been checked.
+  // waits until authentication has been checked
   const [loading, setLoading] = useState(true);
 
-  // Store authentication errors.
+  // stores authentication errors
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
 
-    // Listen for sign in and sign out changes.
-    const { data: { subscription } } =
-      supabase.auth.onAuthStateChange((_event, newSession) => {
+    let active = true;
+    let authChanged = false;
+
+    // listens for changes to the users session
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(
+      (_event, newSession) => {
+
         if (!active) return;
+
+        authChanged = true;
 
         setSession(newSession);
         setLoading(false);
         setError("");
-      });
+      }
+    );
 
-    // Check for an existing login session.
+    // checks for an existing login session
     async function checkSession() {
-      try {
-        const { data, error: sessionError } =
-          await supabase.auth.getSession();
 
-        if (!active) return;
+      try {
+
+        const {
+          data,
+          error: sessionError,
+        } = await supabase.auth.getSession();
+
+        // prevents an older session from replacing a newer one
+        if (!active || authChanged) return;
 
         if (sessionError) {
           throw sessionError;
         }
 
         setSession(data.session);
+
       } catch (err) {
-        if (!active) return;
+
+        if (!active || authChanged) return;
 
         setError(
           err instanceof Error
             ? err.message
             : "Unable to check your session."
         );
+
       } finally {
+
         if (active) {
           setLoading(false);
         }
@@ -60,15 +84,19 @@ function ProtectedRoute() {
 
     checkSession();
 
-    // Stop listening when the component unmounts.
+    // removes the listener when leaving the component
     return () => {
+
       active = false;
+
       subscription.unsubscribe();
     };
+
   }, []);
 
-  // Show a loading screen while checking authentication.
+  // displays a loading screen while checking authentication
   if (loading) {
+
     return (
       <main
         style={{
@@ -87,8 +115,9 @@ function ProtectedRoute() {
     );
   }
 
-  // Show an error instead of exposing protected pages.
+  // displays an error instead of opening protected pages
   if (error) {
+
     return (
       <main
         style={{
@@ -104,8 +133,11 @@ function ProtectedRoute() {
         }}
         role="alert"
       >
+
         <h2>Unable to verify your session</h2>
+
         <p>{error}</p>
+
         <button
           type="button"
           onClick={() => window.location.reload()}
@@ -113,18 +145,21 @@ function ProtectedRoute() {
             padding: "12px 20px",
             border: "none",
             borderRadius: "12px",
-            background: "linear-gradient(105deg, #d52278, #8952f5)",
+            background:
+              "linear-gradient(105deg, #d52278, #8952f5)",
             color: "#ffffff",
           }}
         >
           Try again
         </button>
+
       </main>
     );
   }
 
-  // Redirect visitors who are not signed in.
+  // redirects users who are not signed in
   if (!session) {
+
     return (
       <Navigate
         to="/login"
@@ -134,8 +169,16 @@ function ProtectedRoute() {
     );
   }
 
-  // Display the requested page for signed-in users.
-  return <Outlet />;
+  // shares the signed in user with protected pages
+  // resets the protected pages when the account changes
+  return (
+    <AuthUserContext.Provider
+      key={session.user.id}
+      value={session.user}
+    >
+      <Outlet />
+    </AuthUserContext.Provider>
+  );
 }
 
 export default ProtectedRoute;

@@ -1,9 +1,14 @@
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+} from "react";
 import QuickJournal from "../components/QuickJournal";
+import { apiRequest } from "../lib/api";
 import {
   JOURNAL_MOODS,
-  JOURNAL_STORAGE_KEY,
   getJournalMoodEmoji,
   type JournalEntry,
   type JournalMood,
@@ -31,62 +36,222 @@ function Journal() {
   const [selectedMood, setSelectedMood] =
     useState<JournalMood | "">("");
 
-  // loads saved journal entries
-  function loadEntries() {
+  // keeps track of whether the entries are loading
+  const [loading, setLoading] = useState(true);
+
+  // keeps track of any errors getting the entries
+  const [loadError, setLoadError] = useState("");
+
+  // keeps track of any errors updating the entries
+  const [actionError, setActionError] = useState("");
+
+  // keeps track of the entry being updated
+  const [busyEntry, setBusyEntry] = useState("");
+
+  // prevents multiple journal updates at the same time
+  const busyRef = useRef(false);
+
+  // keeps track of whether the component is displayed
+  const mountedRef = useRef(false);
+
+  // prevents older requests from replacing newer data
+  const requestRef = useRef(0);
+
+  // loads saved journal entries from supabase
+  const loadEntries = useCallback(async () => {
+
+    const requestId = ++requestRef.current;
+
+    setLoading(true);
+    setLoadError("");
+
     try {
-      const saved = localStorage.getItem(
-        JOURNAL_STORAGE_KEY
+
+      // gets the journal entries from the backend
+      const data = await apiRequest<JournalEntry[]>(
+        "/journals"
       );
 
-      const parsed = saved
-        ? JSON.parse(saved)
-        : [];
+      // checks if the request is still current
+      if (
+        !mountedRef.current ||
+        requestId !== requestRef.current
+      ) {
+        return;
+      }
 
-      setEntries(
-        Array.isArray(parsed) ? parsed : []
-      );
+      setEntries(data);
 
-    } catch {
-      setEntries([]);
+    } catch (error) {
+
+      if (
+        mountedRef.current &&
+        requestId === requestRef.current
+      ) {
+        setEntries([]);
+
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load journal entries."
+        );
+      }
+
+    } finally {
+
+      if (
+        mountedRef.current &&
+        requestId === requestRef.current
+      ) {
+        setLoading(false);
+      }
+
     }
-  }
+
+  }, []);
 
   // loads journal entries when the page opens
   useEffect(() => {
+
+    mountedRef.current = true;
+
     loadEntries();
-  }, []);
+
+    // refreshes the entries when returning to the browser
+    function refreshEntries() {
+      if (!busyRef.current) {
+        loadEntries();
+      }
+    }
+
+    window.addEventListener("focus", refreshEntries);
+
+    // removes the event listener when leaving the page
+    return () => {
+      mountedRef.current = false;
+      requestRef.current++;
+
+      window.removeEventListener(
+        "focus",
+        refreshEntries
+      );
+    };
+
+  }, [loadEntries]);
 
   // deletes a journal entry
-  function deleteEntry(id: string) {
-    const updated = entries.filter(
-      (entry) => entry.id !== id
+  async function deleteEntry(id: string) {
+
+    if (busyRef.current || loading) {
+      return;
+    }
+
+    // makes sure the user wants to delete the entry
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this journal entry?"
     );
 
-    setEntries(updated);
+    if (!confirmed) {
+      return;
+    }
 
-    localStorage.setItem(
-      JOURNAL_STORAGE_KEY,
-      JSON.stringify(updated)
-    );
+    busyRef.current = true;
+    setBusyEntry(id);
+    setActionError("");
+
+    try {
+
+      // deletes the journal entry through the backend
+      await apiRequest<{ message: string }>(
+        `/journals/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      // removes the deleted entry from the page
+      if (mountedRef.current) {
+        await loadEntries();
+      }
+
+    } catch (error) {
+
+      if (mountedRef.current) {
+        setActionError(
+          error instanceof Error
+            ? error.message
+            : "Unable to delete journal entry."
+        );
+      }
+
+    } finally {
+
+      busyRef.current = false;
+
+      if (mountedRef.current) {
+        setBusyEntry("");
+      }
+
+    }
   }
 
   // favorites or unfavorites an entry
-  function toggleFavorite(id: string) {
-    const updated = entries.map((entry) =>
-      entry.id === id
-        ? {
-            ...entry,
+  async function toggleFavorite(id: string) {
+
+    if (busyRef.current || loading) {
+      return;
+    }
+
+    // finds the entry being updated
+    const entry = entries.find(
+      (item) => item.id === id
+    );
+
+    if (!entry) {
+      return;
+    }
+
+    busyRef.current = true;
+    setBusyEntry(id);
+    setActionError("");
+
+    try {
+
+      // updates the favorite status in supabase
+      await apiRequest<JournalEntry>(
+        `/journals/${id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
             favorite: !entry.favorite,
-          }
-        : entry
-    );
+          }),
+        }
+      );
 
-    setEntries(updated);
+      // refreshes the journal history
+      if (mountedRef.current) {
+        await loadEntries();
+      }
 
-    localStorage.setItem(
-      JOURNAL_STORAGE_KEY,
-      JSON.stringify(updated)
-    );
+    } catch (error) {
+
+      if (mountedRef.current) {
+        setActionError(
+          error instanceof Error
+            ? error.message
+            : "Unable to update journal entry."
+        );
+      }
+
+    } finally {
+
+      busyRef.current = false;
+
+      if (mountedRef.current) {
+        setBusyEntry("");
+      }
+
+    }
   }
 
   // selects or removes a mood filter
@@ -111,10 +276,10 @@ function Journal() {
     selectedMood !== "" ||
     showFavoritesOnly;
 
-  // filters entries by search, favorites, date, and mood
+  // filters entries by search, favorites, date and mood
   const filteredEntries = entries.filter((entry) => {
 
-    // checks the title, content, and mood for matching text
+    // checks the title content and mood for matching text
     const searchText = search.trim().toLowerCase();
 
     const matchesSearch =
@@ -126,7 +291,7 @@ function Journal() {
     const matchesFavorite =
       !showFavoritesOnly || entry.favorite;
 
-    // converts the saved date to the user's local date
+    // converts the saved date to the users local date
     const entryDate = new Date(entry.date);
 
     const year = entryDate.getFullYear();
@@ -197,9 +362,13 @@ function Journal() {
             <h2>Journal History</h2>
 
             <span>
-              {hasActiveFilters
-                ? `${filteredEntries.length} of ${entries.length} entries`
-                : `${entries.length} entries`}
+              {loading
+                ? "Loading..."
+                : loadError
+                  ? "Unavailable"
+                  : hasActiveFilters
+                    ? `${filteredEntries.length} of ${entries.length} entries`
+                    : `${entries.length} entries`}
             </span>
 
           </div>
@@ -207,7 +376,7 @@ function Journal() {
           {/* journal search and filters */}
           <div className="journal-filters">
 
-            {/* searches journal titles, content, and moods */}
+            {/* searches journal titles content and moods */}
             <input
               type="search"
               placeholder="Search journal entries..."
@@ -352,8 +521,43 @@ function Journal() {
 
           </div>
 
-          {/* message when no entries match */}
-          {filteredEntries.length === 0 ? (
+          {/* displays errors updating journal entries */}
+          {actionError && (
+            <p
+              className="journal-empty"
+              role="alert"
+              style={{ color: "#ff6b6b" }}
+            >
+              {actionError}
+            </p>
+          )}
+
+          {/* checks if the journal entries are still loading */}
+          {loading ? (
+
+            <p className="journal-empty">
+              Loading your journal entries...
+            </p>
+
+          ) : loadError ? (
+
+            <div className="journal-empty" role="alert">
+
+              <p>{loadError}</p>
+
+              <button
+                type="button"
+                className="journal-clear-all-filters"
+                onClick={loadEntries}
+              >
+                Try Again
+              </button>
+
+            </div>
+
+          ) : filteredEntries.length === 0 ? (
+
+            // displays a message when no entries match
             <p className="journal-empty">
 
               {entries.length === 0
@@ -361,6 +565,7 @@ function Journal() {
                 : "No journal entries match your filters."}
 
             </p>
+
           ) : (
 
             <div className="journal-entry-list">
@@ -419,6 +624,7 @@ function Journal() {
                           : "Add to favorites"
                       }
                       aria-pressed={entry.favorite}
+                      disabled={busyEntry !== ""}
                     >
                       {entry.favorite ? "★" : "☆"}
                     </button>
@@ -437,6 +643,7 @@ function Journal() {
                     onClick={() =>
                       deleteEntry(entry.id)
                     }
+                    disabled={busyEntry !== ""}
                   >
                     Delete
                   </button>
@@ -445,6 +652,7 @@ function Journal() {
               ))}
 
             </div>
+
           )}
 
         </section>

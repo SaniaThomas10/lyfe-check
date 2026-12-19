@@ -1,107 +1,66 @@
 
-import { useEffect, useState } from "react";
+import { useState, useRef } from "react";
+import {
+  formatDate,
+  parseDate,
+  getWeekStart,
+  displayTime,
+  createEvent,
+  removeEvent,
+  useCalendarEvents,
+  notifyEventsChanged,
+} from "../lib/calendarEvents";
 import "./MiniCalender.css";
 
-// Information stored for each calendar event.
-type CalendarEvent = {
-  id: string;
-  date: string;
-  title: string;
-  time?: string;
-};
-
-// Key used to save calendar events.
-const STORAGE_KEY = "lyfe-check-events";
-
-// Convert a date to YYYY-MM-DD using local time.
-function formatDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
-// Convert YYYY-MM-DD into a local Date.
-function parseDate(dateString: string): Date {
-  const [year, month, day] = dateString.split("-").map(Number);
-
-  return new Date(year, month - 1, day);
-}
-
-// Get the Sunday of the selected week.
-function getWeekStart(date: Date): Date {
-  const start = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate()
-  );
-
-  start.setDate(start.getDate() - start.getDay());
-
-  return start;
-}
-
-// Format an event's time for display.
-function displayTime(time?: string): string {
-  if (!time) {
-    return "All day";
-  }
-
-  const [hours, minutes] = time.split(":").map(Number);
-  const hour = hours % 12 || 12;
-  const suffix = hours >= 12 ? "PM" : "AM";
-
-  return `${hour}:${String(minutes).padStart(2, "0")} ${suffix}`;
-}
-
-// Mini Calendar component.
 function MiniCalendar() {
 
-  // Current date.
+  // gets todays date
   const today = new Date();
 
-  // Month currently displayed.
-  const [currentMonth, setCurrentMonth] = useState(
-    new Date(today.getFullYear(), today.getMonth(), 1)
-  );
+  // stores the month currently displayed
+  const [currentMonth, setCurrentMonth] =
+    useState(
+      new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        1
+      )
+    );
 
-  // Date selected by the user.
-  const [selectedDate, setSelectedDate] = useState(
-    formatDate(today)
-  );
+  // stores the date selected by the user
+  const [selectedDate, setSelectedDate] =
+    useState(formatDate(today));
 
-  // Calendar events saved by the user.
-  const [events, setEvents] = useState<CalendarEvent[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      const parsed = saved ? JSON.parse(saved) : [];
+  // gets the users calendar events from supabase
+  const {
+    events,
+    loading,
+    error,
+    loadEvents,
+  } = useCalendarEvents();
 
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-
-  // New event information.
+  // stores the new event information
   const [eventTitle, setEventTitle] = useState("");
   const [eventTime, setEventTime] = useState("");
 
-  // Whether the add-event form is visible.
-  const [showEventForm, setShowEventForm] = useState(false);
+  // controls whether the event form is displayed
+  const [showEventForm, setShowEventForm] =
+    useState(false);
 
-  // Save events whenever the array changes.
-  useEffect(() => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(events)
-    );
-  }, [events]);
+  // stores any errors saving or deleting events
+  const [actionError, setActionError] = useState("");
 
-  // Move between months.
+  // keeps track of whether an event is being updated
+  const [busy, setBusy] = useState(false);
+
+  // prevents multiple event requests at the same time
+  const busyRef = useRef(false);
+
+  // moves between calendar months
   function changeMonth(amount: number) {
-    setCurrentMonth(
-      previous => new Date(
+
+    setCurrentMonth(previous =>
+      new Date(
         previous.getFullYear(),
         previous.getMonth() + amount,
         1
@@ -109,93 +68,166 @@ function MiniCalendar() {
     );
   }
 
-  // Add a new calendar event.
-  function addEvent() {
-    if (!eventTitle.trim()) {
+  // creates a new calendar event
+  async function addEvent() {
+
+    if (
+      busyRef.current ||
+      loading ||
+      error ||
+      !eventTitle.trim()
+    ) {
       return;
     }
 
-    const newEvent: CalendarEvent = {
-      id: crypto.randomUUID(),
-      date: selectedDate,
-      title: eventTitle.trim(),
-      time: eventTime,
-    };
+    busyRef.current = true;
+    setBusy(true);
+    setActionError("");
 
-    setEvents(previous => [...previous, newEvent]);
+    try {
 
-    setEventTitle("");
-    setEventTime("");
-    setShowEventForm(false);
+      // saves the new event through the backend
+      await createEvent({
+        title: eventTitle.trim(),
+        date: selectedDate,
+        time: eventTime || null,
+      });
+
+      // clears the form after saving
+      setEventTitle("");
+      setEventTime("");
+      setShowEventForm(false);
+
+      // refreshes the calendar events
+      notifyEventsChanged();
+
+    } catch (error) {
+
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "Unable to create calendar event."
+      );
+
+    } finally {
+
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
-  // Delete a calendar event.
-  function deleteEvent(id: string) {
-    setEvents(previous =>
-      previous.filter(event => event.id !== id)
-    );
+  // deletes a calendar event
+  async function deleteEvent(id: string) {
+
+    if (busyRef.current) return;
+
+    // makes sure the user wants to delete the event
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this event?"
+      )
+    ) {
+      return;
+    }
+
+    busyRef.current = true;
+    setBusy(true);
+    setActionError("");
+
+    try {
+
+      // deletes the event through the backend
+      await removeEvent(id);
+
+      // refreshes the calendar events
+      notifyEventsChanged();
+
+    } catch (error) {
+
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "Unable to delete calendar event."
+      );
+
+    } finally {
+
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
-  // Information about the displayed month.
+  // gets information about the displayed month
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
 
-  const monthTitle = currentMonth.toLocaleDateString(
-    "en-US",
-    {
-      month: "long",
-      year: "numeric",
-    }
-  );
+  const monthTitle =
+    currentMonth.toLocaleDateString(
+      "en-US",
+      {
+        month: "long",
+        year: "numeric",
+      }
+    );
 
-  const firstDay = new Date(year, month, 1).getDay();
+  const firstDay =
+    new Date(year, month, 1).getDay();
 
-  const daysInMonth = new Date(
-    year,
-    month + 1,
-    0
-  ).getDate();
+  const daysInMonth =
+    new Date(year, month + 1, 0).getDate();
 
-  // Create empty cells before the first day.
+  // creates the cells for the monthly calendar
   const calendarCells: (number | null)[] = [
+
     ...Array(firstDay).fill(null),
+
     ...Array.from(
       { length: daysInMonth },
       (_, index) => index + 1
     ),
+
   ];
 
-  // Fill the final row to keep the grid aligned.
+  // fills the remaining empty calendar cells
   while (calendarCells.length % 7 !== 0) {
     calendarCells.push(null);
   }
 
-  // Find the seven days in the selected week.
-  const selectedDateObject = parseDate(selectedDate);
-  const weekStart = getWeekStart(selectedDateObject);
+  // gets the selected date and beginning of the week
+  const selectedDateObject =
+    parseDate(selectedDate);
 
+  const weekStart =
+    getWeekStart(selectedDateObject);
+
+  // creates the seven days in the selected week
   const weekDays = Array.from(
     { length: 7 },
     (_, index) => {
+
       const date = new Date(weekStart);
-      date.setDate(weekStart.getDate() + index);
+
+      date.setDate(
+        weekStart.getDate() + index
+      );
+
       return date;
     }
   );
 
-  // Events occurring during the selected week.
+  // gets the events for the selected week
   const weeklyEvents = events.filter(event =>
     weekDays.some(day =>
       formatDate(day) === event.date
     )
   );
 
-  // Events occurring on the selected day.
+  // gets the events for the selected date
   const selectedDayEvents = events.filter(
     event => event.date === selectedDate
   );
 
-  // Colors for different events.
+  // colors used for different calendar events
   const eventColors = [
     "purple",
     "pink",
@@ -205,10 +237,10 @@ function MiniCalendar() {
   return (
     <section className="mini-calendar">
 
-      {/* Monthly calendar */}
+      {/* monthly calendar */}
       <div className="calendar-month-card">
 
-        {/* Month navigation */}
+        {/* month navigation */}
         <div className="calendar-month-header">
 
           <button
@@ -233,18 +265,31 @@ function MiniCalendar() {
 
         </div>
 
-        {/* Weekday headings */}
+        {/* weekday headings */}
         <div className="calendar-weekday-grid">
-          {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(
-            day => (
-              <div key={day} className="calendar-weekday">
-                {day}
-              </div>
-            )
-          )}
+
+          {[
+            "Su",
+            "Mo",
+            "Tu",
+            "We",
+            "Th",
+            "Fr",
+            "Sa",
+          ].map(day => (
+
+            <div
+              key={day}
+              className="calendar-weekday"
+            >
+              {day}
+            </div>
+
+          ))}
+
         </div>
 
-        {/* Calendar date grid */}
+        {/* calendar date grid */}
         <div className="calendar-date-grid">
 
           {calendarCells.map((day, index) => {
@@ -258,12 +303,19 @@ function MiniCalendar() {
               );
             }
 
-            const date = new Date(year, month, day);
-            const dateString = formatDate(date);
+            const date =
+              new Date(year, month, day);
 
-            const isSelected = dateString === selectedDate;
-            const isToday = dateString === formatDate(today);
+            const dateString =
+              formatDate(date);
 
+            const isSelected =
+              dateString === selectedDate;
+
+            const isToday =
+              dateString === formatDate(today);
+
+            // checks if there are events on this date
             const hasEvents = events.some(
               event => event.date === dateString
             );
@@ -280,15 +332,18 @@ function MiniCalendar() {
                 onClick={() => {
                   setSelectedDate(dateString);
                   setShowEventForm(false);
+                  setActionError("");
                 }}
                 aria-label={date.toDateString()}
                 aria-pressed={isSelected}
+                disabled={busy}
               >
 
                 <span className="calendar-day-number">
                   {day}
                 </span>
 
+                {/* displays a dot if the date has events */}
                 {hasEvents && (
                   <span className="calendar-event-dot" />
                 )}
@@ -301,16 +356,25 @@ function MiniCalendar() {
 
       </div>
 
-      {/* Weekly schedule */}
+      {/* weekly schedule */}
       <div className="calendar-week-card">
 
         <div className="calendar-week-header">
+
           <h3>THIS WEEK'S SCHEDULE</h3>
 
           <span>
-            {weeklyEvents.length}{" "}
-            {weeklyEvents.length === 1 ? "event" : "events"}
+            {loading
+              ? "Loading..."
+              : error
+                ? "Unavailable"
+                : `${weeklyEvents.length} ${
+                    weeklyEvents.length === 1
+                      ? "event"
+                      : "events"
+                  }`}
           </span>
+
         </div>
 
         <div className="calendar-week-grid">
@@ -319,13 +383,13 @@ function MiniCalendar() {
 
             const dateString = formatDate(day);
 
-            const dayEvents = events
-              .filter(event => event.date === dateString)
-              .sort((a, b) =>
-                (a.time || "").localeCompare(b.time || "")
-              );
+            // gets the events for this day
+            const dayEvents = events.filter(
+              event => event.date === dateString
+            );
 
-            const isSelected = dateString === selectedDate;
+            const isSelected =
+              dateString === selectedDate;
 
             return (
               <div
@@ -339,8 +403,11 @@ function MiniCalendar() {
                 <button
                   type="button"
                   className="calendar-week-date"
+                  disabled={busy}
                   onClick={() => {
+
                     setSelectedDate(dateString);
+
                     setCurrentMonth(
                       new Date(
                         day.getFullYear(),
@@ -348,29 +415,35 @@ function MiniCalendar() {
                         1
                       )
                     );
+
+                    setShowEventForm(false);
+                    setActionError("");
                   }}
                 >
 
                   <span>
-                    {day.toLocaleDateString("en-US", {
-                      weekday: "short",
-                    })}
+                    {day.toLocaleDateString(
+                      "en-US",
+                      { weekday: "short" }
+                    )}
                   </span>
 
                   <strong>{day.getDate()}</strong>
 
                 </button>
 
+                {/* displays the events for this day */}
                 <div className="calendar-week-events">
 
                   {dayEvents.map((event, index) => (
+
                     <div
                       key={event.id}
-                      className={
-                        `calendar-event-pill ${
-                          eventColors[index % eventColors.length]
-                        }`
-                      }
+                      className={`calendar-event-pill ${
+                        eventColors[
+                          index % eventColors.length
+                        ]
+                      }`}
                       title={`${displayTime(event.time)} - ${event.title}`}
                     >
 
@@ -383,6 +456,7 @@ function MiniCalendar() {
                       </span>
 
                     </div>
+
                   ))}
 
                 </div>
@@ -395,12 +469,13 @@ function MiniCalendar() {
 
       </div>
 
-      {/* Selected day's events */}
+      {/* selected days events */}
       <div className="calendar-event-manager">
 
         <div className="calendar-manager-header">
 
           <div>
+
             <h3>Events for Selected Day</h3>
 
             <p>
@@ -413,22 +488,26 @@ function MiniCalendar() {
                 }
               )}
             </p>
+
           </div>
 
           <button
             type="button"
             className="calendar-add-button"
-            onClick={() =>
-              setShowEventForm(previous => !previous)
-            }
+            disabled={busy || loading || !!error}
+            onClick={() => {
+              setShowEventForm(previous => !previous);
+              setActionError("");
+            }}
           >
-            + Add Event
+            {showEventForm ? "Cancel" : "+ Add Event"}
           </button>
 
         </div>
 
-        {/* Add event form */}
+        {/* form for creating a new event */}
         {showEventForm && (
+
           <form
             className="calendar-add-form"
             onSubmit={event => {
@@ -444,6 +523,8 @@ function MiniCalendar() {
               onChange={event =>
                 setEventTitle(event.target.value)
               }
+              maxLength={200}
+              disabled={busy}
               required
             />
 
@@ -454,44 +535,101 @@ function MiniCalendar() {
                 setEventTime(event.target.value)
               }
               aria-label="Event time"
+              disabled={busy}
             />
 
-            <button type="submit">
-              Save Event
+            <button
+              type="submit"
+              disabled={
+                busy ||
+                !eventTitle.trim()
+              }
+            >
+              {busy ? "Saving..." : "Save Event"}
             </button>
 
           </form>
+
         )}
 
-        {/* List events on selected date */}
+        {/* displays errors saving or deleting events */}
+        {actionError && (
+
+          <p
+            className="calendar-no-events"
+            role="alert"
+            style={{ color: "#ff6b6b" }}
+          >
+            {actionError}
+          </p>
+
+        )}
+
+        {/* displays the saved events for the selected date */}
         <div className="calendar-selected-events">
 
-          {selectedDayEvents.length === 0 ? (
+          {loading ? (
+
+            <p className="calendar-no-events">
+              Loading your events...
+            </p>
+
+          ) : error ? (
+
+            <div
+              className="calendar-no-events"
+              role="alert"
+            >
+
+              <p>{error}</p>
+
+              <button
+                type="button"
+                onClick={loadEvents}
+              >
+                Try Again
+              </button>
+
+            </div>
+
+          ) : selectedDayEvents.length === 0 ? (
+
             <p className="calendar-no-events">
               No events scheduled for this day.
             </p>
+
           ) : (
+
             selectedDayEvents.map(event => (
+
               <div
                 key={event.id}
                 className="calendar-selected-event"
               >
 
                 <div>
+
                   <strong>{event.title}</strong>
-                  <span>{displayTime(event.time)}</span>
+
+                  <span>
+                    {displayTime(event.time)}
+                  </span>
+
                 </div>
 
                 <button
                   type="button"
                   onClick={() => deleteEvent(event.id)}
                   aria-label={`Delete ${event.title}`}
+                  disabled={busy}
                 >
                   ×
                 </button>
 
               </div>
+
             ))
+
           )}
 
         </div>

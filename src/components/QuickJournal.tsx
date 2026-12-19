@@ -1,8 +1,8 @@
 
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { apiRequest } from "../lib/api";
 import {
   JOURNAL_MOODS,
-  JOURNAL_STORAGE_KEY,
   type JournalMood,
   type JournalEntry,
 } from "../lib/journalMoods";
@@ -33,70 +33,66 @@ function QuickJournal({
   // stores the save confirmation message
   const [message, setMessage] = useState("");
 
+  // stores any errors saving the journal entry
+  const [error, setError] = useState("");
+
+  // keeps track of whether an entry is being saved
+  const [saving, setSaving] = useState(false);
+
+  // prevents multiple save requests at the same time
+  const savingRef = useRef(false);
+
   // selects or removes a journal mood
   function toggleMood(mood: JournalMood) {
+
     setSelectedMood((previousMood) =>
       previousMood === mood ? "" : mood
     );
 
     setMessage("");
+    setError("");
   }
 
   // saves a new journal entry
-  function saveEntry() {
+  async function saveEntry() {
+
+    if (savingRef.current) {
+      return;
+    }
 
     // removes unnecessary spaces
     const entryTitle = title.trim();
     const entryContent = content.trim();
 
+    setMessage("");
+    setError("");
+
     // prevents empty journal entries
     if (entryContent === "") {
-      setMessage("Please write something before saving.");
+      setError("Please write something before saving.");
       return;
     }
 
-    // creates a new journal entry
-    const newEntry: JournalEntry = {
-      id: crypto.randomUUID(),
-      title: entryTitle || "Untitled Entry",
-      content: entryContent,
-      date: new Date().toISOString(),
-      favorite: false,
-
-      // only saves a mood when one has been selected
-      ...(showMoodSelector && selectedMood
-        ? { mood: selectedMood }
-        : {}),
-    };
+    // prevents multiple save requests
+    savingRef.current = true;
+    setSaving(true);
 
     try {
 
-      // retrieves previously saved journal entries
-      const savedEntries = localStorage.getItem(
-        JOURNAL_STORAGE_KEY
-      );
-
-      // converts saved json into an array
-      const parsedEntries = savedEntries
-        ? JSON.parse(savedEntries)
-        : [];
-
-      // checks whether the saved data is an array
-      const journalEntries: JournalEntry[] =
-        Array.isArray(parsedEntries)
-          ? parsedEntries
-          : [];
-
-      // adds the newest entry to the beginning
-      const updatedEntries = [
-        newEntry,
-        ...journalEntries,
-      ];
-
-      // saves the updated journal entries
-      localStorage.setItem(
-        JOURNAL_STORAGE_KEY,
-        JSON.stringify(updatedEntries)
+      // saves the journal entry through the backend
+      await apiRequest<JournalEntry>(
+        "/journals",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            title: entryTitle || "Untitled Entry",
+            content: entryContent,
+            mood:
+              showMoodSelector && selectedMood
+                ? selectedMood
+                : null,
+          }),
+        }
       );
 
       // clears the form after saving
@@ -108,16 +104,20 @@ function QuickJournal({
       setMessage("Your journal entry was saved!");
 
     } catch (error) {
-      console.error(
-        "Unable to save journal entry:",
-        error
-      );
 
-      setMessage(
-        "Something went wrong. Your entry was not saved."
+      // displays an error without clearing the users writing
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to save journal entry."
       );
 
       return;
+
+    } finally {
+
+      savingRef.current = false;
+      setSaving(false);
     }
 
     // refreshes journal history after saving
@@ -159,9 +159,12 @@ function QuickJournal({
           type="text"
           placeholder="Give your entry a title..."
           value={title}
+          maxLength={200}
+          disabled={saving}
           onChange={(event) => {
             setTitle(event.target.value);
             setMessage("");
+            setError("");
           }}
         />
 
@@ -175,9 +178,12 @@ function QuickJournal({
           placeholder="What's on your mind today?"
           rows={5}
           value={content}
+          maxLength={10000}
+          disabled={saving}
           onChange={(event) => {
             setContent(event.target.value);
             setMessage("");
+            setError("");
           }}
         />
 
@@ -213,6 +219,7 @@ function QuickJournal({
                   aria-pressed={
                     selectedMood === mood.name
                   }
+                  disabled={saving}
                 >
 
                   <span aria-hidden="true">
@@ -237,9 +244,12 @@ function QuickJournal({
                 <button
                   type="button"
                   className="journal-clear-mood"
-                  onClick={() =>
-                    setSelectedMood("")
-                  }
+                  disabled={saving}
+                  onClick={() => {
+                    setSelectedMood("");
+                    setMessage("");
+                    setError("");
+                  }}
                 >
                   Clear
                 </button>
@@ -253,9 +263,13 @@ function QuickJournal({
         {/* save journal button */}
         <button
           type="submit"
-          disabled={content.trim() === ""}
+          disabled={
+            content.trim() === "" || saving
+          }
         >
-          Save Journal Entry
+          {saving
+            ? "Saving..."
+            : "Save Journal Entry"}
         </button>
 
       </form>
@@ -267,6 +281,17 @@ function QuickJournal({
           role="status"
         >
           {message}
+        </p>
+      )}
+
+      {/* displays an error if the entry could not be saved */}
+      {error !== "" && (
+        <p
+          className="journal-message"
+          role="alert"
+          style={{ color: "#ff6b6b" }}
+        >
+          {error}
         </p>
       )}
 

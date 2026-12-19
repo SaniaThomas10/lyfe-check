@@ -1,32 +1,70 @@
+import {
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+
 import { supabase } from "../lib/supabase";
+
+import {
+  MIN_PASSWORD_LENGTH,
+  MAX_NAME_LENGTH,
+  isValidEmail,
+  isValidName,
+  validatePassword,
+  getSafeRedirect,
+} from "../lib/authValidation";
+
 import "./Login.css";
 
 type AuthMode = "signin" | "signup";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
+  // gets the page the user was trying to access
+  const redirectPath = getSafeRedirect(location.state);
+
+  // stores the current authentication mode
   const [mode, setMode] = useState<AuthMode>("signin");
 
-  // stores the user's first and last name
+  // stores the users first and last name
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
 
+  // stores the users login information
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  // controls whether the password is visible
   const [showPassword, setShowPassword] = useState(false);
+
+  // stores the current loading states
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  // stores messages displayed to the user
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  // prevents multiple authentication requests
+  const busyRef = useRef(false);
+
   const isSignUp = mode === "signup";
+  const isBusy = loading || googleLoading;
 
   // switches between sign in and sign up
   function switchMode() {
+    if (busyRef.current) {
+      return;
+    }
+
     setMode(isSignUp ? "signin" : "signup");
     setPassword("");
     setError("");
@@ -40,54 +78,74 @@ function Login() {
   ) {
     event.preventDefault();
 
+    if (busyRef.current) {
+      return;
+    }
+
     setError("");
     setMessage("");
 
-    // checks if the user entered their first name
-    if (isSignUp && !firstName.trim()) {
-      setError("Please enter your first name.");
-      return;
-    }
+    const trimmedEmail = email.trim();
+    const trimmedFirstName = firstName.trim();
+    const trimmedLastName = lastName.trim();
 
-    // checks if the user entered their last name
-    if (isSignUp && !lastName.trim()) {
-      setError("Please enter your last name.");
-      return;
-    }
-
-    // checks if the user entered their email and password
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
-      return;
-    }
-
-    // makes sure the password has at least 6 characters
-    if (password.length < 6) {
+    // checks the first name when creating an account
+    if (isSignUp && !isValidName(trimmedFirstName)) {
       setError(
-        "Your password must have at least 6 characters."
+        `Please enter a first name between 1 and ${MAX_NAME_LENGTH} characters.`
       );
       return;
     }
 
+    // checks the last name when creating an account
+    if (isSignUp && !isValidName(trimmedLastName)) {
+      setError(
+        `Please enter a last name between 1 and ${MAX_NAME_LENGTH} characters.`
+      );
+      return;
+    }
+
+    // checks if the user entered a valid email
+    if (!isValidEmail(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    // checks if the user entered a password
+    if (!password) {
+      setError("Please enter your password.");
+      return;
+    }
+
+    // checks password requirements for new accounts
+    if (isSignUp) {
+      const passwordError = validatePassword(password);
+
+      if (passwordError) {
+        setError(passwordError);
+        return;
+      }
+    }
+
+    // prevents another request while authentication is running
+    busyRef.current = true;
     setLoading(true);
 
     try {
       if (isSignUp) {
-
-        // creates an account and saves the user's information
+        // creates an account and saves the users information
         const { data, error: signUpError } =
           await supabase.auth.signUp({
-            email: email.trim(),
+            email: trimmedEmail,
             password,
+
             options: {
-
-              // saves the user's name to their account
+              // saves the users name to their account
               data: {
-                first_name: firstName.trim(),
-                last_name: lastName.trim(),
-
-                // combines both names for the profile icon
-                full_name: `${firstName.trim()} ${lastName.trim()}`,
+                first_name: trimmedFirstName,
+                last_name: trimmedLastName,
+                full_name:
+                  `${trimmedFirstName} ${trimmedLastName}`,
               },
 
               emailRedirectTo:
@@ -99,11 +157,10 @@ function Login() {
           throw signUpError;
         }
 
-        // takes the user to the home page if signed in
+        // redirects the user if an active session was created
         if (data.session) {
-          navigate("/", { replace: true });
+          navigate(redirectPath, { replace: true });
         } else {
-
           // tells the user to confirm their email
           setMessage(
             "Check your email for a confirmation link. " +
@@ -111,13 +168,14 @@ function Login() {
           );
 
           setPassword("");
+          setShowPassword(false);
+          setMode("signin");
         }
       } else {
-
         // signs the user into their existing account
         const { error: signInError } =
           await supabase.auth.signInWithPassword({
-            email: email.trim(),
+            email: trimmedEmail,
             password,
           });
 
@@ -125,31 +183,40 @@ function Login() {
           throw signInError;
         }
 
-        navigate("/", { replace: true });
+        // returns the user to the page they requested
+        navigate(redirectPath, { replace: true });
       }
     } catch (err) {
-
-      // displays an error if something goes wrong
+      // displays an error if authentication fails
       setError(
         err instanceof Error
           ? err.message
           : "Something went wrong. Please try again."
       );
     } finally {
+      // allows another authentication request
+      busyRef.current = false;
       setLoading(false);
     }
   }
 
   // allows the user to sign in with google
   async function handleGoogleSignIn() {
+    if (busyRef.current) {
+      return;
+    }
+
     setError("");
     setMessage("");
+
+    busyRef.current = true;
     setGoogleLoading(true);
 
     try {
       const { error: googleError } =
         await supabase.auth.signInWithOAuth({
           provider: "google",
+
           options: {
             redirectTo: window.location.origin,
           },
@@ -159,8 +226,7 @@ function Login() {
         throw googleError;
       }
 
-      // browser redirects to google automatically
-
+      // the browser redirects to google automatically
     } catch (err) {
       setError(
         err instanceof Error
@@ -168,29 +234,37 @@ function Login() {
           : "Unable to connect to Google."
       );
 
+      busyRef.current = false;
       setGoogleLoading(false);
     }
   }
 
   // sends the user an email to reset their password
   async function handlePasswordReset() {
+    if (busyRef.current) {
+      return;
+    }
+
     setError("");
     setMessage("");
 
+    const trimmedEmail = email.trim();
+
     // checks if the user entered their email
-    if (!email.trim()) {
+    if (!isValidEmail(trimmedEmail)) {
       setError(
-        "Enter your email address first, then click Forgot password."
+        "Enter a valid email address first, then click Forgot password."
       );
       return;
     }
 
+    busyRef.current = true;
     setLoading(true);
 
     try {
       const { error: resetError } =
         await supabase.auth.resetPasswordForEmail(
-          email.trim(),
+          trimmedEmail,
           {
             redirectTo:
               `${window.location.origin}/reset-password`,
@@ -201,17 +275,18 @@ function Login() {
         throw resetError;
       }
 
+      // displays a message without revealing if an account exists
       setMessage(
         "If an account exists for this email, " +
         "you'll receive password reset instructions."
       );
-    } catch (err) {
+    } catch {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to send password reset email."
+        "Unable to send password reset instructions. " +
+        "Please try again later."
       );
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   }
@@ -272,7 +347,10 @@ function Login() {
         </section>
 
         {/* right side of the login page */}
-        <section className="login-card">
+        <section
+          className="login-card"
+          aria-busy={isBusy}
+        >
 
           {/* security icon at the top of the login card */}
           <div className="login-security-icon">
@@ -296,7 +374,7 @@ function Login() {
             WELCOME TO LYFECHECK
           </p>
 
-          {/* changes the heading depending on the selected mode */}
+          {/* changes the heading based on the selected mode */}
           <h2>
             {isSignUp
               ? "Create your space"
@@ -335,11 +413,9 @@ function Login() {
             onSubmit={handleEmailAuth}
           >
 
-            {/* only displays the name fields when signing up */}
+            {/* displays the name fields when signing up */}
             {isSignUp && (
               <>
-
-                {/* first name label */}
                 <label htmlFor="login-first-name">
                   First Name
                 </label>
@@ -366,7 +442,7 @@ function Login() {
                     </svg>
                   </span>
 
-                  {/* gets the user's first name */}
+                  {/* gets the users first name */}
                   <input
                     id="login-first-name"
                     type="text"
@@ -376,12 +452,13 @@ function Login() {
                     onChange={(event) =>
                       setFirstName(event.target.value)
                     }
+                    maxLength={MAX_NAME_LENGTH}
+                    disabled={isBusy}
                     required
                   />
 
                 </div>
 
-                {/* last name label */}
                 <label htmlFor="login-last-name">
                   Last Name
                 </label>
@@ -408,7 +485,7 @@ function Login() {
                     </svg>
                   </span>
 
-                  {/* gets the user's last name */}
+                  {/* gets the users last name */}
                   <input
                     id="login-last-name"
                     type="text"
@@ -418,11 +495,12 @@ function Login() {
                     onChange={(event) =>
                       setLastName(event.target.value)
                     }
+                    maxLength={MAX_NAME_LENGTH}
+                    disabled={isBusy}
                     required
                   />
 
                 </div>
-
               </>
             )}
 
@@ -441,7 +519,7 @@ function Login() {
                 ✉
               </span>
 
-              {/* gets the user's email address */}
+              {/* gets the users email address */}
               <input
                 id="login-email"
                 type="email"
@@ -451,8 +529,11 @@ function Login() {
                 onChange={(event) =>
                   setEmail(event.target.value)
                 }
+                maxLength={254}
+                disabled={isBusy}
                 required
               />
+
             </div>
 
             {/* password label and requirements */}
@@ -461,7 +542,11 @@ function Login() {
                 Password
               </label>
 
-              <span>6+ characters</span>
+              {isSignUp && (
+                <span id="password-requirements">
+                  {MIN_PASSWORD_LENGTH}+ characters
+                </span>
+              )}
             </div>
 
             <div className="login-input-wrapper">
@@ -474,7 +559,7 @@ function Login() {
                 ♙
               </span>
 
-              {/* gets the user's password */}
+              {/* gets the users password */}
               <input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
@@ -488,7 +573,17 @@ function Login() {
                 onChange={(event) =>
                   setPassword(event.target.value)
                 }
-                minLength={6}
+                minLength={
+                  isSignUp
+                    ? MIN_PASSWORD_LENGTH
+                    : undefined
+                }
+                aria-describedby={
+                  isSignUp
+                    ? "password-requirements"
+                    : undefined
+                }
+                disabled={isBusy}
                 required
               />
 
@@ -504,19 +599,20 @@ function Login() {
                     ? "Hide password"
                     : "Show password"
                 }
+                disabled={isBusy}
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
 
             </div>
 
-            {/* only displays forgot password when signing in */}
+            {/* displays forgot password when signing in */}
             {!isSignUp && (
               <button
                 type="button"
                 className="forgot-password"
                 onClick={handlePasswordReset}
-                disabled={loading || googleLoading}
+                disabled={isBusy}
               >
                 Forgot password?
               </button>
@@ -526,7 +622,7 @@ function Login() {
             <button
               type="submit"
               className="login-submit"
-              disabled={loading || googleLoading}
+              disabled={isBusy}
             >
               {loading
                 ? "Please wait..."
@@ -547,7 +643,7 @@ function Login() {
             type="button"
             className="google-login"
             onClick={handleGoogleSignIn}
-            disabled={loading || googleLoading}
+            disabled={isBusy}
           >
             <svg
               width="20"
@@ -557,16 +653,19 @@ function Login() {
             >
               <path
                 fill="#EA4335"
-                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 5.38 6.56 13.22 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.56 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
               />
+
               <path
                 fill="#4285F4"
                 d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.8 7.18l7.73 6C44.38 38.03 46.98 31.89 46.98 24.55Z"
               />
+
               <path
                 fill="#FBBC05"
                 d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19Z"
               />
+
               <path
                 fill="#34A853"
                 d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48Z"
@@ -578,7 +677,7 @@ function Login() {
               : "Continue with Google"}
           </button>
 
-          {/* allows the user to switch between sign in and sign up */}
+          {/* allows the user to switch authentication modes */}
           <div className="login-switch">
 
             {isSignUp
@@ -588,7 +687,7 @@ function Login() {
             <button
               type="button"
               onClick={switchMode}
-              disabled={loading || googleLoading}
+              disabled={isBusy}
             >
               {isSignUp ? "Sign in" : "Sign up"}
             </button>

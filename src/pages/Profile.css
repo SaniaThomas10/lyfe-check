@@ -98,7 +98,7 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* user's personal information card */
+/* users personal information card */
 
 .profile-user-card {
   padding: 27px 22px 22px;
@@ -112,7 +112,7 @@
     rgba(28, 21, 32, 0.92);
 }
 
-/* profile picture with the user's initials */
+/* profile picture with the users initials */
 
 .profile-avatar {
   display: flex;
@@ -135,7 +135,7 @@
   box-shadow: 0 10px 28px rgba(213, 34, 120, 0.25);
 }
 
-/* user's name */
+/* users name */
 
 .profile-user-card h2 {
   margin: 0;
@@ -144,7 +144,7 @@
   font-weight: 850;
 }
 
-/* user's email */
+/* users email */
 
 .profile-email {
   margin: 7px 0 13px;
@@ -153,7 +153,7 @@
   overflow-wrap: anywhere;
 }
 
-/* user's school */
+/* users school */
 
 .profile-school {
   display: inline-flex;
@@ -177,6 +177,14 @@
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 2px;
+}
+
+/* displays the account creation date */
+
+.profile-member-since {
+  color: var(--lyfe-muted);
+  font-size: 11px;
+  margin: 8px 0 0;
 }
 
 /* line separating the user information and stats */
@@ -220,6 +228,40 @@
 .profile-user-stats span {
   color: var(--lyfe-muted);
   font-size: 10px;
+}
+
+/* signs the user out of the application */
+
+.profile-sign-out {
+  width: 100%;
+  margin-top: 18px;
+  padding: 11px;
+  border: 1px solid var(--lyfe-border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--lyfe-hot-pink);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* changes the sign out button when hovering over it */
+
+.profile-sign-out:hover {
+  background: rgba(213, 34, 120, 0.12);
+}
+
+/* disables the button while signing out */
+
+.profile-sign-out:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* displays an error if signing out fails */
+
+.profile-sign-out-error {
+  color: #ff9b9b;
+  font-size: 12px;
 }
 
 /* cards on the left side of the profile */
@@ -272,7 +314,7 @@
   font-weight: 800;
 }
 
-/* box displaying today's mood */
+/* box displaying todays mood */
 
 .profile-today-mood {
   display: flex;
@@ -284,7 +326,7 @@
   background: rgba(255, 255, 255, 0.025);
 }
 
-/* emoji for today's mood */
+/* emoji for todays mood */
 
 .profile-today-emoji {
   font-size: 30px;
@@ -647,14 +689,13 @@
   gap: 13px;
 }
 
-/* keeps the colored dot, label and number aligned */
+/* keeps the colored dot label and number aligned */
 
 .profile-progress-details > div {
   display: grid;
-  grid-template-columns: 9px 1fr auto;
+  grid-template-columns: 8px 1fr auto;
   align-items: center;
-  gap: 7px;
-  min-width: 90px;
+  gap: 8px;
 }
 
 .profile-progress-details p {
@@ -720,7 +761,7 @@
   padding: 4px 0;
 }
 
-/* aligns the emoji, mood name, progress bar and number */
+/* aligns the emoji mood name progress bar and number */
 
 .profile-mood-row {
   display: grid;
@@ -915,15 +956,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-
   width: fit-content;
   margin: 8px 0 4px;
   padding: 5px 12px;
-
   background: rgba(155, 118, 201, 0.15);
   border: 1px solid rgba(155, 118, 201, 0.25);
   border-radius: 20px;
-
   color: #d3b2ff;
   font-size: 12px;
   font-weight: 600;
@@ -955,6 +993,66 @@
 .profile-journal-entry time {
   color: var(--lyfe-subtle);
   font-size: 10px;
+}
+
+/* see more and see less button for journal entries */
+
+.profile-journal-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 18px;
+  background: rgba(237, 101, 179, 0.08);
+  border: 1px solid rgba(237, 101, 179, 0.2);
+  border-radius: 12px;
+  color: #ed65b3;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* changes the button color when hovering over it */
+
+.profile-journal-toggle:hover {
+  background: rgba(237, 101, 179, 0.15);
+  border-color: rgba(237, 101, 179, 0.4);
+}
+
+/* creates the arrow next to the see more text */
+
+.profile-toggle-arrow {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+/* rotates the arrow when the older entries are showing */
+
+.profile-toggle-arrow.expanded {
+  transform: translateY(2px) rotate(225deg);
+}
+
+/* adds an outline when selecting the button with the keyboard */
+
+.profile-journal-toggle:focus-visible {
+  outline: 2px solid #ed65b3;
+  outline-offset: 3px;
+}
+
+/* adds space between the see more button and older entries */
+
+.profile-older-journals {
+  margin-top: 14px;
 }
 
 /* footer at the bottom of the profile page */
@@ -1123,68 +1221,4 @@
   .profile-progress-inner strong {
     font-size: 22px;
   }
-}
-
-/* see more and see less button for journal entries */
-
-.profile-journal-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-
-  width: 100%;
-  margin-top: 18px;
-  padding: 12px 18px;
-
-  background: rgba(237, 101, 179, 0.08);
-  border: 1px solid rgba(237, 101, 179, 0.2);
-  border-radius: 12px;
-
-  color: #ed65b3;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-/* changes the button color when hovering over it */
-
-.profile-journal-toggle:hover {
-  background: rgba(237, 101, 179, 0.15);
-  border-color: rgba(237, 101, 179, 0.4);
-}
-
-/* creates the arrow next to the see more text */
-
-.profile-toggle-arrow {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s ease;
-}
-
-/* rotates the arrow when the older entries are showing */
-
-.profile-toggle-arrow.expanded {
-  transform: translateY(2px) rotate(225deg);
-}
-
-/* adds an outline when selecting the button with the keyboard */
-
-.profile-journal-toggle:focus-visible {
-  outline: 2px solid #ed65b3;
-  outline-offset: 3px;
-}
-
-/* adds space between the see more button and older entries */
-
-.profile-older-journals {
-  margin-top: 14px;
 }

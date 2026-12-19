@@ -1,5 +1,6 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { apiRequest } from "../lib/api";
 import TaskList from "./TaskList";
 import CategoryStats, { getCategoryIcon } from "./CategoryStats";
 import "./DailyTasks.css";
@@ -12,14 +13,18 @@ export type Task = {
   category?: string;
 };
 
+// defines the information stored for a custom category
+type TaskCategory = {
+  id: string;
+  user_id: string;
+  name: string;
+  created_at: string;
+};
+
 // controls whether category statistics are displayed
 type DailyTasksProps = {
   showCategoryStats?: boolean;
 };
-
-// keys used to save information in browser storage
-const STORAGE_KEY = "lyfe-check-tasks";
-const CATEGORY_KEY = "lyfe-check-task-categories";
 
 // default categories available to the user
 const DEFAULT_CATEGORIES = [
@@ -35,58 +40,12 @@ function DailyTasks({
   showCategoryStats = false,
 }: DailyTasksProps) {
 
-  // loads previously saved tasks
-  const [tasks, setTasks] = useState<Task[]>(() => {
-    try {
-      const savedTasks = localStorage.getItem(STORAGE_KEY);
+  // stores the tasks retrieved from supabase
+  const [tasks, setTasks] = useState<Task[]>([]);
 
-      if (savedTasks) {
-        const parsedTasks = JSON.parse(savedTasks);
-
-        if (Array.isArray(parsedTasks)) {
-          return parsedTasks;
-        }
-      }
-    } catch (error) {
-      console.error("Unable to load saved tasks:", error);
-    }
-
-    return [];
-  });
-
-  // loads previously saved categories
-  const [categories, setCategories] = useState<string[]>(() => {
-    try {
-      const savedCategories =
-        localStorage.getItem(CATEGORY_KEY);
-
-      if (savedCategories) {
-        const parsedCategories =
-          JSON.parse(savedCategories);
-
-        if (
-          Array.isArray(parsedCategories) &&
-          parsedCategories.every(
-            (category) => typeof category === "string"
-          )
-        ) {
-          return [
-            ...new Set([
-              ...DEFAULT_CATEGORIES,
-              ...parsedCategories,
-            ]),
-          ];
-        }
-      }
-    } catch (error) {
-      console.error(
-        "Unable to load saved categories:",
-        error
-      );
-    }
-
-    return DEFAULT_CATEGORIES;
-  });
+  // stores the default and custom categories
+  const [categories, setCategories] =
+    useState<string[]>(DEFAULT_CATEGORIES);
 
   // stores the task the user is typing
   const [newTask, setNewTask] = useState("");
@@ -101,29 +60,73 @@ function DailyTasks({
   // stores category error messages
   const [categoryError, setCategoryError] = useState("");
 
-  // automatically saves tasks whenever they change
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(tasks)
-      );
-    } catch (error) {
-      console.error("Unable to save tasks:", error);
-    }
-  }, [tasks]);
+  // stores task error messages
+  const [taskError, setTaskError] = useState("");
 
-  // automatically saves categories whenever they change
+  // keeps track of loading and saving
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  // keeps track of whether the data could be loaded
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  // prevents multiple changes from happening at the same time
+  const busyRef = useRef(false);
+
+  // gets the tasks and categories when the page opens
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        CATEGORY_KEY,
-        JSON.stringify(categories)
-      );
-    } catch (error) {
-      console.error("Unable to save categories:", error);
+    let cancelled = false;
+
+    async function loadData() {
+
+      setLoading(true);
+      setTaskError("");
+      setLoadFailed(false);
+
+      try {
+
+        // gets the tasks and categories at the same time
+        const [savedTasks, savedCategories] =
+          await Promise.all([
+            apiRequest<Task[]>("/tasks"),
+            apiRequest<string[]>("/categories"),
+          ]);
+
+        // checks if the component is still being displayed
+        if (cancelled) {
+          return;
+        }
+
+        setTasks(savedTasks);
+        setCategories(savedCategories);
+
+      } catch (error) {
+
+        if (!cancelled) {
+          setLoadFailed(true);
+
+          setTaskError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load tasks."
+          );
+        }
+
+      } finally {
+
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
     }
-  }, [categories]);
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+
+  }, []);
 
   // changes the selected task category
   function selectCategory(category: string) {
@@ -133,7 +136,12 @@ function DailyTasks({
   }
 
   // creates a new custom category
-  function addCategory() {
+  async function addCategory() {
+
+    if (busyRef.current || loading || loadFailed) {
+      return;
+    }
+
     const categoryName = newCategory.trim();
 
     setCategoryError("");
@@ -141,6 +149,15 @@ function DailyTasks({
     // prevents empty category names
     if (!categoryName) {
       setCategoryError("Please enter a category name.");
+      return;
+    }
+
+    // prevents category names that are too long
+    if (categoryName.length > 30) {
+      setCategoryError(
+        "Category names cannot exceed 30 characters."
+      );
+
       return;
     }
 
@@ -153,29 +170,68 @@ function DailyTasks({
 
     if (
       existingCategory ||
-      categoryName === "__new__" ||
+      categoryName.toLowerCase() === "__new__" ||
       categoryName.toLowerCase() === "uncategorized"
     ) {
-      setCategoryError("This category name is already in use.");
+      setCategoryError(
+        "This category name is already in use."
+      );
+
       return;
     }
 
-    // adds the category to the existing list
-    setCategories((previousCategories) => [
-      ...previousCategories,
-      categoryName,
-    ]);
+    busyRef.current = true;
+    setBusy(true);
 
-    // automatically selects the new category
-    setSelectedCategory(categoryName);
+    try {
 
-    // clears the category input
-    setNewCategory("");
+      // saves the new category through the backend
+      const category = await apiRequest<TaskCategory>(
+        "/categories",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            name: categoryName,
+          }),
+        }
+      );
+
+      // adds the saved category to the existing list
+      setCategories((previousCategories) => [
+        ...previousCategories,
+        category.name,
+      ]);
+
+      // automatically selects the new category
+      setSelectedCategory(category.name);
+
+      // clears the category input
+      setNewCategory("");
+
+    } catch (error) {
+
+      setCategoryError(
+        error instanceof Error
+          ? error.message
+          : "Unable to create category."
+      );
+
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
   // adds a new task
-  function addTask() {
+  async function addTask() {
+
+    if (busyRef.current || loading || loadFailed) {
+      return;
+    }
+
     const taskText = newTask.trim();
+
+    setTaskError("");
 
     // prevents empty tasks
     if (taskText === "") {
@@ -184,50 +240,150 @@ function DailyTasks({
 
     // prevents adding a task before saving a category
     if (selectedCategory === "__new__") {
-      setCategoryError("Please save your new category first.");
+      setCategoryError(
+        "Please save your new category first."
+      );
+
       return;
     }
 
-    // creates a task with its selected category
-    const task: Task = {
-      id: crypto.randomUUID(),
-      text: taskText,
-      completed: false,
-      category: selectedCategory,
-    };
+    busyRef.current = true;
+    setBusy(true);
 
-    // adds the task to the shared state
-    setTasks((previousTasks) => [
-      ...previousTasks,
-      task,
-    ]);
+    try {
 
-    // clears the task input
-    setNewTask("");
-    setCategoryError("");
+      // saves the task to supabase
+      const task = await apiRequest<Task>(
+        "/tasks",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            text: taskText,
+            category: selectedCategory,
+          }),
+        }
+      );
+
+      // adds the saved task to the shared state
+      setTasks((previousTasks) => [
+        ...previousTasks,
+        task,
+      ]);
+
+      // clears the task input
+      setNewTask("");
+      setCategoryError("");
+
+    } catch (error) {
+
+      setTaskError(
+        error instanceof Error
+          ? error.message
+          : "Unable to create task."
+      );
+
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
   // marks a task complete or incomplete
-  function toggleTask(id: string) {
-    setTasks((previousTasks) =>
-      previousTasks.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              completed: !task.completed,
-            }
-          : task
-      )
+  async function toggleTask(id: string) {
+
+    if (busyRef.current || loading || loadFailed) {
+      return;
+    }
+
+    // finds the task being updated
+    const task = tasks.find(
+      (item) => item.id === id
     );
+
+    if (!task) {
+      return;
+    }
+
+    busyRef.current = true;
+    setBusy(true);
+    setTaskError("");
+
+    try {
+
+      // updates the task completion status in supabase
+      const updatedTask = await apiRequest<Task>(
+        `/tasks/${id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            completed: !task.completed,
+          }),
+        }
+      );
+
+      // updates the task displayed on the page
+      setTasks((previousTasks) =>
+        previousTasks.map((item) =>
+          item.id === id
+            ? updatedTask
+            : item
+        )
+      );
+
+    } catch (error) {
+
+      setTaskError(
+        error instanceof Error
+          ? error.message
+          : "Unable to update task."
+      );
+
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
-  // deletes a task from the shared state
-  function deleteTask(id: string) {
-    setTasks((previousTasks) =>
-      previousTasks.filter(
-        (task) => task.id !== id
-      )
-    );
+  // deletes a task from supabase
+  async function deleteTask(id: string) {
+
+    if (busyRef.current || loading || loadFailed) {
+      return;
+    }
+
+    busyRef.current = true;
+    setBusy(true);
+    setTaskError("");
+
+    try {
+
+      // sends the delete request to the backend
+      await apiRequest<{ message: string }>(
+        `/tasks/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      // removes the deleted task from the shared state
+      setTasks((previousTasks) =>
+        previousTasks.filter(
+          (task) => task.id !== id
+        )
+      );
+
+    } catch (error) {
+
+      setTaskError(
+        error instanceof Error
+          ? error.message
+          : "Unable to delete task."
+      );
+
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
   // counts the number of completed tasks
@@ -253,7 +409,11 @@ function DailyTasks({
 
           {/* displays the completed task count */}
           <span className="tasks-count">
-            {completedCount} of {tasks.length} completed
+            {loading
+              ? "Loading..."
+              : loadFailed
+                ? "Unavailable"
+                : `${completedCount} of ${tasks.length} completed`}
           </span>
 
         </div>
@@ -276,6 +436,7 @@ function DailyTasks({
               setNewTask(event.target.value)
             }
             aria-label="New task"
+            disabled={loading || busy || loadFailed}
           />
 
           {/* displays categories as selectable pills */}
@@ -300,6 +461,7 @@ function DailyTasks({
                 aria-pressed={
                   selectedCategory === category
                 }
+                disabled={loading || busy || loadFailed}
               >
 
                 <span
@@ -328,6 +490,7 @@ function DailyTasks({
               aria-pressed={
                 selectedCategory === "__new__"
               }
+              disabled={loading || busy || loadFailed}
             >
               + Create category
             </button>
@@ -344,6 +507,7 @@ function DailyTasks({
                 value={newCategory}
                 maxLength={30}
                 aria-label="New category name"
+                disabled={busy}
                 onChange={(event) =>
                   setNewCategory(event.target.value)
                 }
@@ -359,8 +523,9 @@ function DailyTasks({
                 type="button"
                 className="save-category-button"
                 onClick={addCategory}
+                disabled={busy}
               >
-                Save
+                {busy ? "Saving..." : "Save"}
               </button>
 
             </div>
@@ -376,28 +541,62 @@ function DailyTasks({
             </p>
           )}
 
+          {/* displays task errors */}
+          {taskError && (
+            <p
+              className="category-error"
+              role="alert"
+            >
+              {taskError}
+            </p>
+          )}
+
           {/* button for adding a task */}
           <button
             type="submit"
             className="add-task-button"
-            disabled={selectedCategory === "__new__"}
+            disabled={
+              selectedCategory === "__new__" ||
+              loading ||
+              busy ||
+              loadFailed
+            }
           >
-            + Add
+            {busy ? "Saving..." : "+ Add"}
           </button>
 
         </form>
 
+        {/* displays a message while the tasks are loading */}
+        {loading && (
+          <p className="empty-tasks">
+            Loading your tasks...
+          </p>
+        )}
+
         {/* shares task state with the first child component */}
-        <TaskList
-          tasks={tasks}
-          toggleTask={toggleTask}
-          deleteTask={deleteTask}
-        />
+        {!loading && !loadFailed && (
+          <fieldset
+            disabled={busy}
+            style={{
+              border: "none",
+              padding: 0,
+              margin: 0,
+              minWidth: 0,
+            }}
+          >
+            <TaskList
+              tasks={tasks}
+              toggleTask={toggleTask}
+              deleteTask={deleteTask}
+            />
+          </fieldset>
+        )}
 
       </section>
 
       {/* shares task state with the second child component */}
-      {showCategoryStats && (
+      {showCategoryStats && !loading && !loadFailed && (
         <CategoryStats
           tasks={tasks}
           categories={categories}

@@ -1,179 +1,227 @@
 
-import type { CalendarEvent } from "./models/Event.js";
-import type { Task } from "./models/Task.js";
-import type { Mood } from "./models/Mood.js";
-import type { JournalEntry } from "./models/Journal.js";
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import { createSupabaseClient } from "./config/supabase";
+import { requireAuth } from "./middleware/auth";
+import moodRoutes from "./routes/moodRoutes";
+import taskRoutes from "./routes/taskRoutes";
+import categoryRoutes from "./routes/categoryRoutes";
+import journalRoutes from "./routes/journalRoutes";
+import eventRoutes from "./routes/eventRoutes";
 
-import {
-  getEvents,
-  addEvent,
-  updateEvent,
-  deleteEvent,
-} from "./services/EventService.js";
+// loads the environment variables
+dotenv.config();
 
-import {
-  getTasks,
-  addTask,
-  updateTask,
-  toggleTask,
-  deleteTask,
-} from "./services/TaskServices.js";
+// creates the express application
+const app = express();
 
-import {
-  getMoods,
-  addMood,
-  updateMood,
-  getMoodsByDate,
-  deleteMood,
-} from "./services/MoodService.js";
+// sets the port for the backend
+const PORT = Number(process.env.PORT || 3001);
 
-import {
-  getJournals,
-  addJournal,
-  updateJournal,
-  toggleFavorite,
-  getJournalsByDate,
-  deleteJournal,
-} from "./services/JournalServices.js";
+// sets the url for the frontend
+const FRONTEND_URL =
+  process.env.FRONTEND_URL || "http://localhost:5173";
 
-// Name of the application
-const appName: string = "LYFE CHECK";
+// allows the frontend to communicate with the backend
+app.use(
+  cors({
+    origin: FRONTEND_URL,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
-// Display the backend information
-console.log(`${appName} Backend`);
+// allows the backend to receive json data
+app.use(express.json({ limit: "100kb" }));
 
-// Create a test calendar event
-const testEvent: CalendarEvent = {
-  id: "event-001",
-  date: "2026-10-15",
-  title: "Study for Data Structures",
-  time: "14:00",
-};
-
-// Add the calendar event
-addEvent(testEvent);
-
-console.log("After adding an event:");
-console.log(getEvents());
-
-// Update the calendar event
-updateEvent("event-001", {
-  title: "Finish Data Structures Homework",
+// displays information about the backend
+app.get("/", (_req, res) => {
+  res.json({
+    application: "LYFE CHECK",
+    service: "Backend API",
+    version: "1.0.0",
+    status: "running",
+  });
 });
 
-console.log("After updating the event:");
-console.log(getEvents());
-
-// Delete the calendar event
-deleteEvent("event-001");
-
-console.log("After deleting the event:");
-console.log(getEvents());
-
-// Create a test daily task
-const testTask: Task = {
-  id: "task-001",
-  title: "Finish homework",
-  completed: false,
-  date: "2026-10-15",
-};
-
-// Add the daily task
-addTask(testTask);
-
-console.log("After adding a task:");
-console.log(getTasks());
-
-// Update the task title
-updateTask("task-001", {
-  title: "Finish Statistics Homework",
+// checks if the backend is running
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({
+    status: "healthy",
+    service: "LYFE CHECK API",
+    timestamp: new Date().toISOString(),
+  });
 });
 
-console.log("After updating the task:");
-console.log(getTasks());
+// checks if the supabase client can be created
+app.get("/api/supabase/health", async (_req, res) => {
 
-// Mark the task as completed
-toggleTask("task-001");
+  try {
 
-console.log("After completing the task:");
-console.log(getTasks());
+    const supabase = createSupabaseClient();
 
-// Delete the daily task
-deleteTask("task-001");
+    const { error } = await supabase.auth.getUser();
 
-console.log("After deleting the task:");
-console.log(getTasks());
+    if (
+      error &&
+      error.name !== "AuthSessionMissingError"
+    ) {
+      res.status(503).json({
+        status: "unavailable",
+        service: "Supabase",
+      });
 
-// Create a test mood entry
-const testMood: Mood = {
-  id: "mood-001",
-  mood: "Good",
-  date: "2026-10-15",
-};
+      return;
+    }
 
-// Add the mood entry
-addMood(testMood);
+    res.status(200).json({
+      status: "configured",
+      service: "Supabase",
+      message: "Supabase client initialized.",
+      timestamp: new Date().toISOString(),
+    });
 
-console.log("After adding a mood:");
-console.log(getMoods());
-
-// Update the mood entry
-updateMood("mood-001", {
-  mood: "Amazing",
+  } catch {
+    res.status(503).json({
+      status: "unavailable",
+      service: "Supabase",
+    });
+  }
 });
 
-console.log("After updating the mood:");
-console.log(getMoods());
-
-// Get mood entries for a specific date
-console.log("Moods for October 15:");
-console.log(getMoodsByDate("2026-10-15"));
-
-// Delete the mood entry
-deleteMood("mood-001");
-
-console.log("After deleting the mood:");
-console.log(getMoods());
-
-// Create a test journal entry
-const testJournal: JournalEntry = {
-  id: "journal-001",
-  title: "My Day",
-  content: "Today was a productive day.",
-  date: "2026-10-15",
-  favorite: false,
-};
-
-// Add the journal entry
-addJournal(testJournal);
-
-console.log("After adding a journal entry:");
-console.log(getJournals());
-
-// Update the journal entry
-updateJournal("journal-001", {
-  title: "A Productive Day",
-  content: "I finished my homework and worked on LYFE CHECK.",
+// gets the information of the logged in user
+app.get("/api/auth/me", requireAuth, (req, res) => {
+  res.status(200).json({
+    message: "Authentication successful.",
+    user: {
+      id: req.user?.id,
+      email: req.user?.email,
+      created_at: req.user?.created_at,
+    },
+  });
 });
 
-console.log("After updating the journal entry:");
-console.log(getJournals());
+// checks if the backend can get data from supabase
+app.get(
+  "/api/database/test",
+  requireAuth,
+  async (req, res) => {
 
-// Mark the journal entry as a favorite
-toggleFavorite("journal-001");
+    try {
 
-console.log("After favoriting the journal entry:");
-console.log(getJournals());
+      if (!req.supabase || !req.user) {
+        res.status(401).json({
+          error: "Authentication required.",
+        });
 
-// Get journal entries for a specific date
-console.log("Journal entries for October 15:");
-console.log(getJournalsByDate("2026-10-15"));
+        return;
+      }
 
-// Delete the journal entry
-deleteJournal("journal-001");
+      // gets the number of moods saved by the user
+      const { count, error } = await req.supabase
+        .from("mood_entries")
+        .select("id", {
+          count: "exact",
+          head: true,
+        })
+        .eq("user_id", req.user.id);
 
-console.log("After deleting the journal entry:");
-console.log(getJournals());
+      if (error) {
+        res.status(503).json({
+          status: "unavailable",
+          error: "Database query failed.",
+        });
 
-// Check that all services are working
-console.log("All LYFE CHECK services are working!");
+        return;
+      }
+
+      res.status(200).json({
+        status: "connected",
+        database: "Supabase PostgreSQL",
+        table: "mood_entries",
+        recordCount: count ?? 0,
+      });
+
+    } catch {
+      res.status(500).json({
+        status: "error",
+        error: "Database connection test failed.",
+      });
+    }
+  }
+);
+
+// connects the mood routes to the backend
+app.use("/api/moods", moodRoutes);
+
+// connects the task routes to the backend
+app.use("/api/tasks", taskRoutes);
+
+// connects the category routes to the backend
+app.use("/api/categories", categoryRoutes);
+
+// connects the journal routes to the backend
+app.use("/api/journals", journalRoutes);
+
+// connects the calendar event routes to the backend
+app.use("/api/events", eventRoutes);
+
+// handles requests to endpoints that do not exist
+app.use((_req, res) => {
+  res.status(404).json({
+    error: "Endpoint not found.",
+  });
+});
+
+// starts the backend server
+app.listen(PORT, "127.0.0.1", () => {
+  console.log("--------------------------------");
+  console.log("LYFE CHECK Backend");
+  console.log("--------------------------------");
+  console.log(`Server: http://localhost:${PORT}`);
+  console.log(`Frontend: ${FRONTEND_URL}`);
+  console.log("--------------------------------");
+
+  console.log("API Endpoints:");
+  console.log("GET /api/health");
+  console.log("GET /api/supabase/health");
+  console.log("GET /api/auth/me");
+  console.log("GET /api/database/test");
+  console.log("--------------------------------");
+
+  console.log("Mood Endpoints:");
+  console.log("GET /api/moods");
+  console.log("GET /api/moods/:date");
+  console.log("POST /api/moods");
+  console.log("DELETE /api/moods/:date");
+  console.log("--------------------------------");
+
+  console.log("Task Endpoints:");
+  console.log("GET /api/tasks");
+  console.log("POST /api/tasks");
+  console.log("PATCH /api/tasks/:id");
+  console.log("DELETE /api/tasks/:id");
+  console.log("--------------------------------");
+
+  console.log("Category Endpoints:");
+  console.log("GET /api/categories");
+  console.log("POST /api/categories");
+  console.log("--------------------------------");
+
+  console.log("Journal Endpoints:");
+  console.log("GET /api/journals");
+  console.log("GET /api/journals/:id");
+  console.log("POST /api/journals");
+  console.log("PATCH /api/journals/:id");
+  console.log("DELETE /api/journals/:id");
+  console.log("--------------------------------");
+
+  console.log("Calendar Endpoints:");
+  console.log("GET /api/events");
+  console.log("GET /api/events/:id");
+  console.log("POST /api/events");
+  console.log("PATCH /api/events/:id");
+  console.log("DELETE /api/events/:id");
+  console.log("--------------------------------");
+});

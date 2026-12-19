@@ -1,14 +1,24 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiRequest } from "../lib/api";
 import "./MoodTracker.css";
 
-// Define the information for each mood option.
+// information for each mood option
 type Mood = {
   emoji: string;
   name: string;
 };
 
-// Available mood options.
+// information for a mood saved in the database
+type MoodEntry = {
+  id: string;
+  user_id: string;
+  mood: string;
+  entry_date: string;
+  created_at: string;
+};
+
+// available mood options
 const moodOptions: Mood[] = [
   { emoji: "😄", name: "Amazing" },
   { emoji: "🙂", name: "Good" },
@@ -17,10 +27,7 @@ const moodOptions: Mood[] = [
   { emoji: "😣", name: "Stressed" },
 ];
 
-// Key used to save moods in browser storage.
-const STORAGE_KEY = "lyfe-check-moods";
-
-// Get today's date in local YYYY-MM-DD format.
+// gets todays date in YYYY-MM-DD format
 function getTodayKey() {
   const today = new Date();
 
@@ -31,89 +38,118 @@ function getTodayKey() {
   return `${year}-${month}-${day}`;
 }
 
-// Mood Tracker component for the Home Dashboard.
+// mood tracker component for the home dashboard
 function MoodTracker() {
 
-  // Today's date is used to identify today's mood entry.
   const todayKey = getTodayKey();
 
-  // Load the previously saved mood for today.
-  const [selectedMood, setSelectedMood] = useState<string>(() => {
-    try {
-      const savedMoods = localStorage.getItem(STORAGE_KEY);
+  // keeps track of the selected and saved moods
+  const [selectedMood, setSelectedMood] = useState("");
+  const [savedMood, setSavedMood] = useState("");
 
-      if (savedMoods) {
-        const parsedMoods = JSON.parse(savedMoods);
+  // keeps track of loading and saving
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-        if (
-          parsedMoods &&
-          typeof parsedMoods === "object" &&
-          !Array.isArray(parsedMoods)
-        ) {
-          const savedMood = parsedMoods[todayKey];
+  // keeps track of any errors
+  const [error, setError] = useState("");
 
-          if (
-            moodOptions.some((mood) => mood.name === savedMood)
-          ) {
-            return savedMood;
-          }
+  // gets todays saved mood from the database
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadMood() {
+      setLoading(true);
+      setError("");
+      setSelectedMood("");
+      setSavedMood("");
+
+      try {
+        const data = await apiRequest<MoodEntry | null>(
+          `/moods/${todayKey}`
+        );
+
+        // checks if the component is still being displayed
+        if (cancelled) {
+          return;
+        }
+
+        // displays the mood if the user already saved one today
+        if (data) {
+          setSelectedMood(data.mood);
+          setSavedMood(data.mood);
+        }
+
+      } catch (error) {
+        if (!cancelled) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load mood."
+          );
+        }
+
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
         }
       }
-    } catch (error) {
-      console.error("Unable to load saved mood:", error);
     }
 
-    return "";
-  });
+    loadMood();
 
-  // Remember which mood was last saved.
-  const [savedMood, setSavedMood] = useState(selectedMood);
+    return () => {
+      cancelled = true;
+    };
 
-  // Save the selected mood for today's date.
-  function saveMood() {
+  }, [todayKey]);
 
-    // Prevent saving when no mood is selected.
-    if (selectedMood === "") {
+  // saves the selected mood to the database
+  async function saveMood() {
+
+    // prevents saving if a mood has not been selected
+    if (selectedMood === "" || loading || saving) {
       return;
     }
 
+    setSaving(true);
+    setError("");
+
     try {
-      // Load the existing mood history.
-      const savedMoods = localStorage.getItem(STORAGE_KEY);
 
-      const parsedMoods = savedMoods
-        ? JSON.parse(savedMoods)
-        : {};
-
-      // Ensure the saved history is an object.
-      const moodHistory =
-        parsedMoods &&
-        typeof parsedMoods === "object" &&
-        !Array.isArray(parsedMoods)
-          ? parsedMoods
-          : {};
-
-      // Add or update today's mood.
-      moodHistory[todayKey] = selectedMood;
-
-      // Save the updated mood history.
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(moodHistory)
+      // sends the selected mood to the backend
+      const data = await apiRequest<MoodEntry>(
+        "/moods",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            mood: selectedMood,
+            entry_date: todayKey,
+          }),
+        }
       );
 
-      // Update the confirmation message.
-      setSavedMood(selectedMood);
+      // updates the saved mood after it has been saved
+      setSavedMood(data.mood);
 
     } catch (error) {
-      console.error("Unable to save mood:", error);
+
+      // displays an error if the mood could not be saved
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to save mood."
+      );
+
+    } finally {
+      setSaving(false);
     }
   }
 
   return (
     <section className="mood-tracker">
 
-      {/* Mood Tracker heading */}
+      {/* mood tracker heading */}
       <div className="mood-header">
         <div>
           <h2>How are you feeling today?</h2>
@@ -122,11 +158,14 @@ function MoodTracker() {
             Take a moment to check in with yourself.
           </p>
         </div>
-
-        
       </div>
 
-      {/* Available mood options */}
+      {/* displays a message while loading the saved mood */}
+      {loading && (
+        <p>Loading today's mood...</p>
+      )}
+
+      {/* available mood options */}
       <div className="mood-options">
 
         {moodOptions.map((mood) => (
@@ -141,14 +180,15 @@ function MoodTracker() {
             }
             onClick={() => setSelectedMood(mood.name)}
             aria-pressed={selectedMood === mood.name}
+            disabled={loading || saving}
           >
 
-            {/* Mood emoji */}
+            {/* mood emoji */}
             <span className="mood-emoji">
               {mood.emoji}
             </span>
 
-            {/* Mood name */}
+            {/* mood name */}
             <span className="mood-name">
               {mood.name}
             </span>
@@ -159,20 +199,33 @@ function MoodTracker() {
 
       </div>
 
-      {/* Save mood button */}
+      {/* save mood button */}
       <button
         type="button"
         className="save-mood-button"
         onClick={saveMood}
-        disabled={selectedMood === ""}
+        disabled={
+          selectedMood === "" ||
+          loading ||
+          saving
+        }
       >
-        Save Today's Mood
+        {saving
+          ? "Saving..."
+          : "Save Today's Mood"}
       </button>
 
-      {/* Confirmation message */}
+      {/* displays the saved mood */}
       {savedMood !== "" && (
         <p className="mood-confirmation">
           Today's mood saved: {savedMood}
+        </p>
+      )}
+
+      {/* displays any errors */}
+      {error !== "" && (
+        <p role="alert" style={{ color: "#ff6b6b" }}>
+          {error}
         </p>
       )}
 
