@@ -1,0 +1,148 @@
+
+/* Main emoji picker container */
+.lyfe-emoji-picker {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: #211b29;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* Emoji picker heading */
+.emoji-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #e5dce9;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Displays the currently selected emoji */
+.emoji-picker-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: rgba(167, 139, 250, 0.15);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 10px;
+  font-size: 22px;
+}
+
+/* Keeps the emoji picker compact */
+.emoji-picker-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: #8055ed transparent;
+}
+
+/* Separates the emoji groups */
+.emoji-picker-group {
+  margin-bottom: 14px;
+}
+
+.emoji-picker-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Emoji group heading */
+.emoji-picker-group h4 {
+  margin: 0 0 8px;
+  color: #b8a9c2;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Displays emojis in a responsive grid */
+.emoji-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(34px, 1fr)
+  );
+  gap: 5px;
+}
+
+/* Individual emoji button */
+.lyfe-emoji-picker button.emoji-option,
+.daily-tasks .task-form .lyfe-emoji-picker
+button.emoji-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 4px;
+  background: #382e40 !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Hover state */
+.lyfe-emoji-picker button.emoji-option:hover,
+.daily-tasks .task-form .lyfe-emoji-picker
+button.emoji-option:hover {
+  background: #50405e !important;
+  border-color: #a78bfa !important;
+}
+
+/* Selected emoji */
+.lyfe-emoji-picker button.emoji-option.selected,
+.daily-tasks .task-form .lyfe-emoji-picker
+button.emoji-option.selected {
+  background: #8055ed !important;
+  border-color: #c4a7f8 !important;
+}
+
+/* Keyboard navigation */
+.lyfe-emoji-picker button.emoji-option:focus-visible {
+  outline: 2px solid #c4a7f8;
+  outline-offset: 2px;
+}
+
+/* Disabled state */
+.lyfe-emoji-picker button.emoji-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+  .lyfe-emoji-picker {
+    padding: 10px;
+  }
+
+  .emoji-picker-scroll {
+    max-height: 200px;
+  }
+
+  .emoji-picker-grid {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(32px, 1fr)
+    );
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .lyfe-emoji-picker button.emoji-option {
+    transition: none;
+  }
+}

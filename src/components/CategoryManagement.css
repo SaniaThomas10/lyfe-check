@@ -1,0 +1,249 @@
+
+/* Category creation and editing panels */
+.category-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  min-width: 0;
+  background: #302735;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* Category panel headings */
+.category-editor h3,
+.category-management-panel h3,
+.category-delete-confirmation h3 {
+  margin: 0;
+  color: #e5dce9;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Category name and emoji preview */
+.category-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #b8a9c2;
+  font-size: 12px;
+}
+
+.category-preview span {
+  padding: 5px 10px;
+  color: #e5dce9;
+  background: rgba(167, 139, 250, 0.15);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* Save and cancel button container */
+.category-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Category save button */
+.daily-tasks .task-form button.category-save-button {
+  background: linear-gradient(
+    90deg,
+    #8055ed,
+    #a78bfa
+  ) !important;
+
+  color: #ffffff !important;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Category cancel button */
+.daily-tasks .task-form button.category-cancel-button {
+  background: transparent !important;
+  color: #c2aebb !important;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+
+.daily-tasks .task-form button.category-cancel-button:hover {
+  background: rgba(167, 139, 250, 0.1) !important;
+}
+
+/* Compact Manage Categories dropdown button */
+.daily-tasks .task-form button.manage-categories-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: flex-end;
+  gap: 7px;
+  width: fit-content;
+  padding: 5px 2px;
+  background: transparent !important;
+  color: #c4a7f8 !important;
+  border: none;
+  border-radius: 5px;
+  box-shadow: none !important;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.daily-tasks .task-form button.manage-categories-toggle:hover {
+  color: #e0ceff !important;
+}
+
+/* Expandable category management panel */
+.category-management-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: #2c2334;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* Message when no custom categories exist */
+.category-management-empty {
+  margin: 0;
+  color: #b8a9c2;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Individual custom category row */
+.managed-category-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 12px;
+  background: #382e40;
+  border-radius: 9px;
+}
+
+/* Category emoji */
+.managed-category-emoji {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* Category name */
+.managed-category-name {
+  flex: 1;
+  min-width: 0;
+  color: #e5dce9;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Edit and delete category controls */
+.daily-tasks .task-form button.category-edit-button,
+.daily-tasks .task-form button.category-delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent !important;
+  border: none;
+  border-radius: 6px;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+/* Edit category button */
+.daily-tasks .task-form button.category-edit-button {
+  color: #c4a7f8 !important;
+  font-size: 20px;
+}
+
+.daily-tasks .task-form button.category-edit-button:hover {
+  background: rgba(167, 139, 250, 0.15) !important;
+}
+
+/* Delete category button */
+.daily-tasks .task-form button.category-delete-button {
+  color: #f87171 !important;
+  font-size: 23px;
+}
+
+.daily-tasks .task-form button.category-delete-button:hover {
+  background: rgba(239, 68, 68, 0.15) !important;
+}
+
+/* Category deletion confirmation */
+.category-delete-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(239, 68, 68, 0.07);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+}
+
+.category-delete-confirmation h3 {
+  color: #fca5a5;
+}
+
+.category-delete-confirmation p {
+  margin: 0;
+  color: #cbbdcf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Confirm deletion button */
+.daily-tasks .task-form button.category-confirm-delete {
+  padding: 9px 14px;
+  background: #b91c1c !important;
+  color: #ffffff !important;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.daily-tasks .task-form button.category-confirm-delete:hover {
+  background: #dc2626 !important;
+}
+
+/* Accessible keyboard focus */
+.daily-tasks .task-form button.manage-categories-toggle:focus-visible,
+.daily-tasks .task-form button.category-edit-button:focus-visible,
+.daily-tasks .task-form button.category-delete-button:focus-visible,
+.daily-tasks .task-form button.category-save-button:focus-visible,
+.daily-tasks .task-form button.category-cancel-button:focus-visible,
+.daily-tasks .task-form button.category-confirm-delete:focus-visible {
+  outline: 2px solid #c4a7f8;
+  outline-offset: 3px;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+  .category-editor,
+  .category-management-panel {
+    padding: 10px;
+  }
+
+  .managed-category-row {
+    padding: 8px;
+    gap: 7px;
+  }
+
+  .category-editor-actions {
+    gap: 6px;
+  }
+}

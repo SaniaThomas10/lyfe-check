@@ -317,9 +317,11 @@ function Login() {
           </h1>
 
           <p className="login-description">
-            Bring your plans, habits, moods, and reflections
-            together in one calm place built to help you
-            move through each day with intention.
+            Productivity and personal well-being shouldn't
+            be separate. LYFE CHECK brings task management,
+            mood tracking and journaling together in one
+            place, helping you build healthier routines
+            and better understand your daily life.
           </p>
 
           {/* displays the main features of lyfe check */}

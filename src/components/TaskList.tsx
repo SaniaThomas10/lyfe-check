@@ -1,132 +1,187 @@
 
-import type { Task } from "./DailyTasks";
-import { getCategoryIcon } from "./CategoryStats";
+import type {
+  Task,
+  TaskCategory,
+} from "./DailyTasks";
 
-// defines the information received from the parent component
+import { getCategoryIcon } from "../lib/categoryIcons";
+import "./RecurringTasks.css";
+
 type TaskListProps = {
   tasks: Task[];
+  categories?: TaskCategory[];
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
 };
 
-// returns a color class based on the task category
-function getCategoryClass(category: string) {
-  switch (category.toLowerCase()) {
+const RECURRENCE_LABELS = {
+  none: "",
+  daily: "Daily",
+  weekdays: "Weekdays",
+  weekly: "Weekly",
+  monthly: "Monthly",
+  custom: "Custom days",
+};
+
+const WEEKDAY_LABELS = [
+  "Sun",
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+];
+
+function getCategoryClass(category?: string) {
+  switch (category?.toLowerCase()) {
     case "personal":
-      return "category-personal";
-
+      return "personal";
     case "school":
-      return "category-school";
-
+      return "school";
     case "work":
-      return "category-work";
-
+      return "work";
     case "health":
-      return "category-health";
-
+      return "health";
     case "other":
+      return "other";
     case "uncategorized":
-      return "category-other";
-
+      return "uncategorized";
     default:
-      return "category-custom";
+      return "custom";
   }
 }
 
-// displays tasks received from the parent component
+function getTaskCategoryEmoji(
+  category: string,
+  categories: TaskCategory[]
+): string {
+  const savedCategory = categories.find(
+    (item) =>
+      item.name.toLowerCase() ===
+      category.toLowerCase()
+  );
+
+  return (
+    savedCategory?.emoji ??
+    getCategoryIcon(category)
+  );
+}
+
+function getRecurrenceLabel(task: Task): string {
+  const recurrence = task.recurrence_type ?? "none";
+
+  if (recurrence === "custom") {
+    const days = (task.recurrence_days ?? [])
+      .map((day) => WEEKDAY_LABELS[day])
+      .filter(Boolean);
+
+    return days.length
+      ? days.join(", ")
+      : "Custom days";
+  }
+
+  return RECURRENCE_LABELS[recurrence] ?? "";
+}
+
 function TaskList({
   tasks,
+  categories = [],
   toggleTask,
   deleteTask,
 }: TaskListProps) {
+  if (tasks.length === 0) {
+    return (
+      <p className="empty-tasks">
+        No tasks scheduled for today.
+        Add your first task!
+      </p>
+    );
+  }
 
   return (
-    <>
+    <div className="tasks-list">
+      {tasks.map((task) => {
+        const category =
+          task.category ?? "Uncategorized";
 
-      {/* message when no tasks exist */}
-      {tasks.length === 0 && (
-        <p className="empty-tasks">
-          No tasks yet. Add your first task!
-        </p>
-      )}
+        const recurrenceLabel =
+          getRecurrenceLabel(task);
 
-      {/* displays all tasks */}
-      <div className="tasks-list">
+        return (
+          <div
+            key={task.id}
+            className="task-item"
+          >
+            <label className="task-label">
+              <input
+                type="checkbox"
+                checked={task.completed}
+                onChange={() =>
+                  toggleTask(task.id)
+                }
+              />
 
-        {tasks.map((task) => {
-
-          // gives older tasks a default category
-          const category =
-            task.category || "Uncategorized";
-
-          return (
-            <div
-              className="task-item"
-              key={task.id}
-            >
-
-              {/* task completion checkbox */}
-              <label className="task-label">
-
-                <input
-                  type="checkbox"
-                  checked={task.completed}
-                  onChange={() =>
-                    toggleTask(task.id)
+              <div className="task-details">
+                <span
+                  className={
+                    task.completed
+                      ? "task-text completed"
+                      : "task-text"
                   }
-                />
-
-                {/* holds the task name and category */}
-                <span className="task-details">
-
-                  <span
-                    className={
-                      task.completed
-                        ? "task-text completed"
-                        : "task-text"
-                    }
-                  >
-                    {task.text}
-                  </span>
-
-                  {/* displays the task category and icon */}
-                  <span
-                    className={
-                      `task-category ${getCategoryClass(category)}`
-                    }
-                  >
-
-                    <span aria-hidden="true">
-                      {getCategoryIcon(category)}
-                    </span>
-
-                    {category}
-
-                  </span>
-
+                >
+                  {task.text}
                 </span>
 
-              </label>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "6px",
+                  }}
+                >
+                  <span
+                    className={`task-category ${getCategoryClass(category)}`}
+                  >
+                    {getTaskCategoryEmoji(
+                      category,
+                      categories
+                    )}{" "}
+                    {category}
+                  </span>
 
-              {/* calls the parent function to delete a task */}
-              <button
-                type="button"
-                className="delete-task"
-                onClick={() =>
-                  deleteTask(task.id)
-                }
-                aria-label={`Delete ${task.text}`}
-              >
-                ×
-              </button>
+                  {recurrenceLabel && (
+                    <span
+                      className="task-recurrence-badge"
+                      title={`Repeats: ${recurrenceLabel}`}
+                    >
+                      <span aria-hidden="true">
+                        ↻
+                      </span>
 
-            </div>
-          );
-        })}
+                      {recurrenceLabel}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </label>
 
-      </div>
-
-    </>
+            <button
+              type="button"
+              className="delete-task"
+              aria-label={`Archive ${task.text}`}
+              title="Archive task"
+              onClick={() =>
+                deleteTask(task.id)
+              }
+            >
+              ×
+            </button>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

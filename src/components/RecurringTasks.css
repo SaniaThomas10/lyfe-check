@@ -1,0 +1,139 @@
+
+/* Recurring task scheduling controls */
+
+.task-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid rgba(180, 140, 220, 0.18);
+  border-radius: 12px;
+  background: rgba(120, 80, 170, 0.06);
+}
+
+.task-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.task-schedule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.task-schedule-field > span,
+.task-schedule-label {
+  color: #cbb6db;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.task-form .task-schedule input,
+.task-form .task-schedule select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid rgba(180, 140, 220, 0.25);
+  border-radius: 8px;
+  background: #251c31;
+  color: #f3eafa;
+  font: inherit;
+  font-size: 13px;
+  color-scheme: dark;
+  outline: none;
+}
+
+.task-form .task-schedule input:focus,
+.task-form .task-schedule select:focus {
+  border-color: #ad7ae8;
+  box-shadow: 0 0 0 3px rgba(173, 122, 232, 0.12);
+}
+
+.task-schedule select option {
+  background: #251c31;
+  color: #f3eafa;
+}
+
+.task-custom-days {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.task-weekday-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.task-form .task-weekday-button {
+  flex: 1 1 38px !important;
+  width: auto !important;
+  min-width: 38px;
+  max-width: 60px;
+  padding: 9px 5px !important;
+  margin: 0 !important;
+  border: 1px solid rgba(180, 140, 220, 0.22) !important;
+  border-radius: 8px !important;
+  background: #30233f !important;
+  color: #d5c1e5 !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.task-form .task-weekday-button:hover:not(:disabled) {
+  border-color: #ad7ae8 !important;
+}
+
+.task-form .task-weekday-button.selected {
+  background: #8052b5 !important;
+  border-color: #b68be8 !important;
+  color: #ffffff !important;
+}
+
+.task-schedule-hint {
+  margin: 0;
+  color: #ac98bf;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.task-schedule :disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Recurrence label for individual tasks */
+
+.task-recurrence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid rgba(180, 140, 220, 0.2);
+  border-radius: 20px;
+  background: rgba(150, 100, 210, 0.12);
+  color: #c9a9ef;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .task-schedule-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .task-schedule {
+    padding: 10px;
+  }
+}
